@@ -1,4 +1,4 @@
-import { ModelBuilder, constant, loadZ3 } from "kt-constraints-interop-js";
+import { ModelBuilder, int, loadZ3 } from "kt-constraints-interop-js";
 import type { Example } from "./example.mjs";
 
 export const example: Example = {
@@ -11,7 +11,7 @@ export const example: Example = {
             const builder = new ModelBuilder();
             const x = builder.intVar("x", 0n, 3n);
             const y = builder.intVar("y", 0n, 3n);
-            builder.add(x.plus(y).eq(constant(3n))).maximize(x);
+            builder.add(x.plus(y).eq(int(3))).maximize(x);
             const outcome = await solver.solve(builder.build(), 1_000);
             if (outcome.status !== "OPTIMAL" || outcome.objective !== 3n) throw new Error("Expected optimum 3");
             // --8<-- [end:optimize]

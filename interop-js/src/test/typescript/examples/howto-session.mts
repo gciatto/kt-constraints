@@ -1,4 +1,4 @@
-import { ModelBuilder, constant, int, loadKotlin, loadZ3 } from "kt-constraints-interop-js";
+import { ModelBuilder, int, loadKotlin, loadZ3 } from "kt-constraints-interop-js";
 import type { Example } from "./example.mjs";
 
 export const example: Example = {
@@ -10,14 +10,14 @@ export const example: Example = {
             // --8<-- [start:session]
             const builder = new ModelBuilder();
             const x = builder.intVar("x", 0n, 3n);
-            builder.add(x.ge(constant(1n)));
+            builder.add(x.ge(int(1)));
             const session = solver.openSession(builder.build());
             try {
                 const before = session.push();
-                session.add(x.eq(constant(0n)));
+                session.add(x.eq(int(0)));
                 if ((await session.check()).status !== "UNSATISFIABLE") throw new Error("Expected contradiction");
                 session.popTo(before);
-                const impossible = x.lt(constant(1n));
+                const impossible = x.lt(int(1));
                 const checked = await session.check([impossible]);
                 if (!checked.unsatCore?.includes(impossible)) throw new Error("Expected assumption in core");
                 if ((await session.check()).status !== "SATISFIABLE") throw new Error("Expected restored assertions");

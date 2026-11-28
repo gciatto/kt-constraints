@@ -1,4 +1,4 @@
-import { constant, loadZ3 } from "kt-constraints-interop-js";
+import { int, loadZ3 } from "kt-constraints-interop-js";
 import type { Example } from "./example.mjs";
 
 export const example: Example = {
@@ -11,10 +11,10 @@ export const example: Example = {
             try {
                 const x = store.intVar("x", 0n, 3n);
                 const before = store.mark();
-                await store.constrain(x.eq(constant(2n)));
-                if ((await store.entails(x.eq(constant(2n)))).value !== "ENTAILED") throw new Error("Expected entailment");
+                await store.constrain(x.eq(int(2)));
+                if ((await store.entails(x.eq(int(2)))).value !== "ENTAILED") throw new Error("Expected entailment");
                 store.undoTo(before);
-                if ((await store.entails(x.eq(constant(2n)))).value !== "UNDETERMINED") throw new Error("Expected restored store");
+                if ((await store.entails(x.eq(int(2)))).value !== "UNDETERMINED") throw new Error("Expected restored store");
             } finally {
                 store.close();
             }

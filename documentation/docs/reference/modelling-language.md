@@ -160,7 +160,7 @@ An **expression** is an immutable calculation or condition. Its **sort** identif
 | `VariableId` | Identity tied to an owner plus declaration `index`; the same index from another owner is a different identity |
 | `Domain` | Allowed value space; `isFinite` reports finiteness |
 
-`VariableFactory.empty()` creates an independent identity owner. Its `boolVar`, `intVar(name, domain)`, `realVar` and `bitVecVar` create fresh variables for tools such as incremental sessions. For ordinary models, use `ConstraintScope` so declarations, assertions and projections are validated together. Factory-created variables do not automatically belong to a model scope.
+`VariableFactory.empty()` creates an independent identity owner. Its `boolVar`, `intVar(name, domain)`, `realVar` and `bitVecVar` create fresh variables for tooling. In incremental sessions, use `session.intVar(name, min, max)` to create and declare an integer variable in the current frame. For ordinary models, use `ConstraintScope` so declarations, assertions and projections are validated together. Factory-created variables do not automatically belong to a model scope.
 
 `ConstraintModel.objective` is null for satisfaction or an `Objective.Minimize`, `Maximize`, `MinimizeReal` or `MaximizeReal` carrying `expression` and a `maximize` direction flag. Its `variables`, `entries`, `constraints` and `outputVariables` are detached lists. `ConstraintEntry.expression`, `name`, `annotations` and `source` preserve assertion metadata; annotation keys are sorted. `ConstraintScope.add`, objective setters, `satisfy` and `project` return the builder for chaining.
 
