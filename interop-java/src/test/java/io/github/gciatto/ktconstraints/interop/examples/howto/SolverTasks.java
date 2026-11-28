@@ -1,11 +1,11 @@
 package io.github.gciatto.ktconstraints.interop.examples.howto;
 
 import io.github.gciatto.ktconstraints.core.Rational;
+import io.github.gciatto.ktconstraints.core.integer.IntExpr;
 import io.github.gciatto.ktconstraints.core.integer.IntVar;
 import io.github.gciatto.ktconstraints.core.real.RealVar;
 import io.github.gciatto.ktconstraints.interop.JavaNumbers;
 import io.github.gciatto.ktconstraints.model.ConstraintScope;
-import io.github.gciatto.ktconstraints.model.Objective;
 import io.github.gciatto.ktconstraints.solve.NumericTolerance;
 import io.github.gciatto.ktconstraints.solve.SolveOptions;
 import io.github.gciatto.ktconstraints.solve.auto.AutoBackend;
@@ -65,9 +65,9 @@ public final class SolverTasks {
         IntVar x = scope.intVar("x", 0, 10);
         RealVar y = scope.realVar("y");
         scope.add(y.ge(0));
-        scope.add(x.asRealExpr().plus(y).le(Rational.parse("4.5")));
-        scope.add(x.asRealExpr().plus(y.times(3)).le(6));
-        scope.maximize(x.asRealExpr().times(3).plus(y.times(2)));
+        scope.add(x.plus(y).le(4.5));
+        scope.add(x.plus(y.times(3)).le(6));
+        scope.maximize(x.times(3).plus(y.times(2)));
         SolveOptions options = new SolveOptions(null, null, List.of(), new NumericTolerance(1e-6, 1e-6));
         try (OrToolsMipBackend backend = OrToolsMipBackend.scip();
              BlockingSolver solver = BlockingSolver.of(backend)) {
@@ -144,17 +144,17 @@ public final class SolverTasks {
         IntVar x = scope.intVar("x", 0, 9);
         IntVar y = scope.intVar("y", 0, 9);
         scope.add(x.plus(y).le(12));
-        Objective goal = new Objective.Maximize(x.times(2).plus(y));
+        IntExpr goal = x.times(2).plus(y);
         try (BlockingSolver solver = BlockingSolver.of(new KotlinBackend());
              BlockingSession session = solver.openSession(scope.buildModel())) {
-            check(session.optimize(goal).getObjectiveValue().equals(BigInteger.of(21)), "initial optimum");
+            check(session.maximize(goal).getObjectiveValue().equals(BigInteger.of(21)), "initial optimum");
             Checkpoint before = session.push();
             session.add(y.ge(5));
-            check(session.optimize(goal).getObjectiveValue().equals(BigInteger.of(19)), "framed optimum");
+            check(session.maximize(goal).getObjectiveValue().equals(BigInteger.of(19)), "framed optimum");
             session.popTo(before);
-            SolveResult assumed = session.optimize(goal, Collections.singletonList(x.le(4)));
+            SolveResult assumed = session.maximize(goal, Collections.singletonList(x.le(4)));
             check(assumed.getObjectiveValue().equals(BigInteger.of(16)), "assumed optimum");
-            check(session.optimize(goal).getObjectiveValue().equals(BigInteger.of(21)), "restored optimum");
+            check(session.maximize(goal).getObjectiveValue().equals(BigInteger.of(21)), "restored optimum");
         }
         // --8<-- [end:session-optimization]
     }

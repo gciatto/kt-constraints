@@ -24,6 +24,9 @@ import {
     max,
     min,
     real,
+    rational,
+    int,
+    RealExpression,
     asRealExpression,
 } from "kt-constraints-interop-js";
 
@@ -61,6 +64,23 @@ export async function runChecks(backend: Backend, profile: Profile, log: (line: 
             solver.close();
         }
     };
+
+    // Literals: numbers and strings become exact constants; constant() picks the sort from the value.
+    check(int(3) instanceof IntExpression && int("-4") instanceof IntExpression, "int literals");
+    check(real(0.1) instanceof RealExpression && real("9/2") instanceof RealExpression, "real literals");
+    check(rational(1, 3) instanceof RealExpression && rational("0.5") instanceof RealExpression, "rational literals");
+    check(constant(4) instanceof IntExpression && constant(7n) instanceof IntExpression, "integer constants");
+    check(constant(0.5) instanceof RealExpression && constant(1, 3) instanceof RealExpression, "real constants");
+    check(constant("2.5") instanceof RealExpression && constant("12") instanceof IntExpression, "constants from text");
+    for (const invalid of [() => int(1.5), () => int(2 ** 53), () => real(Number.NaN), () => rational(1, 0)]) {
+        let rejected = false;
+        try {
+            invalid();
+        } catch {
+            rejected = true;
+        }
+        check(rejected, `inexact literal accepted: ${invalid}`);
+    }
 
     // Satisfaction with method-based expressions: x + y = 10, x > y, all different.
     await step("satisfaction", async solver => {
@@ -193,8 +213,8 @@ export async function runChecks(backend: Backend, profile: Profile, log: (line: 
         const builder = new ModelBuilder();
         const n = builder.intVar("n", 0n, 100n);
         const r = builder.realVar("r");
-        builder.add(asRealExpression(n).scale("0.1").plus(r).le(real("1.25")));
-        builder.add(r.ge(real("1/2")));
+        builder.add(asRealExpression(n).scale(0.1).plus(r).le(real(1.25)));
+        builder.add(r.ge(rational(1, 2)));
         builder.maximize(n);
         if (!profile.reals) {
             check(await rejects(solver.solve(builder.build())), "reals must be rejected");
@@ -250,6 +270,9 @@ export async function runChecks(backend: Backend, profile: Profile, log: (line: 
                 check((await optimizing.minimize(x, [x.ge(constant(2n))])).objective === 2n, "assumptions bound one call");
                 optimizing.popTo(frame);
                 check((await optimizing.maximize(x)).objective === 10n, "the optimum returns with the frame popped");
+                const z = optimizing.intVar("z", 4n, 8n);
+                optimizing.add(z.le(x));
+                check((await optimizing.minimize(x)).objective === 4n, "session variables join the session");
                 if (profile.reals) {
                     const realBuilder = new ModelBuilder();
                     const r = realBuilder.realVar("r");

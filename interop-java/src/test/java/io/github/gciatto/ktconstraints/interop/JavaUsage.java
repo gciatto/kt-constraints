@@ -218,6 +218,12 @@ public final class JavaUsage {
             session.popTo(checkpoint);
             SolveResult async = session.optimizeAsync(goal).get(120, TimeUnit.SECONDS);
             check(BigInteger.of(10).equals(async.getObjectiveValue()), "async optimum " + async.getObjectiveValue());
+            check(BigInteger.of(10).equals(session.maximize(x).getObjectiveValue()), "maximize shorthand");
+            IntVar z = session.intVar("z", 2, 5);
+            IntVar w = session.intVar("w", 0L, 1L);
+            session.add(z.le(x));
+            session.add(w.eq(1));
+            check(BigInteger.TWO.equals(session.minimize(x).getObjectiveValue()), "minimize over a session variable");
         }
     }
 

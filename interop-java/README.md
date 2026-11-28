@@ -17,8 +17,8 @@ and `BlockingStore` live in `io.github.gciatto.ktconstraints.solve.blocking`.
   they fit: `scope.intVar("x", 1, 10)`, `x.plus(3)`, and `assignment.longValueOf(x)` / `intValueOf(x)`,
   which throw `ArithmeticException` rather than truncate. kt-math's `JvmUtils.toKotlin` / `JvmUtils.toJava` convert
   `java.math.BigInteger` both ways, and `JavaNumbers.rational` converts `BigDecimal` to `Rational` exactly; `Rational.parse("0.1")` also reads decimals exactly. Real expressions offer the
-  same methods (`plus`, `times(rational)`, `le`, ...), with `n.asRealExpr()` to embed integers. There are deliberately no `double` overloads: binary floating point would either
-  turn `0.1` into a surprising fraction or need rounding.
+  same methods (`plus`, `times(rational)`, `le`, ...), and mix with integer ones (`x.plus(y)`). `double` and `float`
+  arguments denote the decimal they are written as: `y.le(0.1)` is exactly `y ≤ 1/10`, never a binary approximation.
 
 ```java
 ConstraintScope scope = ConstraintScope.empty();

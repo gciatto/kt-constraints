@@ -1,6 +1,10 @@
 package io.github.gciatto.ktconstraints.solve.blocking
 
 import io.github.gciatto.ktconstraints.core.bool.BoolExpr
+import io.github.gciatto.ktconstraints.core.domain.IntDomain
+import io.github.gciatto.ktconstraints.core.integer.IntExpr
+import io.github.gciatto.ktconstraints.core.integer.IntVar
+import io.github.gciatto.ktconstraints.core.real.RealExpr
 import io.github.gciatto.ktconstraints.model.Objective
 import io.github.gciatto.ktconstraints.solve.SolverDescriptor
 import io.github.gciatto.ktconstraints.solve.incremental.CheckResult
@@ -17,6 +21,58 @@ import kotlin.jvm.JvmOverloads
 expect class BlockingSession : AutoCloseable {
     /** Engine and execution route of the session. */
     val descriptor: SolverDescriptor
+
+    /** Creates a fresh integer variable over [domain] and declares it in the current frame. */
+    fun intVar(
+        name: String,
+        domain: IntDomain,
+    ): IntVar
+
+    /** Creates a fresh integer variable over the inclusive interval [min]..[max] and declares it. */
+    fun intVar(
+        name: String,
+        min: Long,
+        max: Long,
+    ): IntVar
+
+    /** Creates a fresh integer variable over the inclusive interval [min]..[max] and declares it. */
+    fun intVar(
+        name: String,
+        min: Int,
+        max: Int,
+    ): IntVar
+
+    /** Minimizes [objective] on the calling thread, for this call only, like [optimize]. */
+    @JvmOverloads
+    fun minimize(
+        objective: IntExpr,
+        assumptions: List<BoolExpr> = emptyList(),
+        timeoutMillis: Long? = null,
+    ): SolveResult
+
+    /** Minimizes [objective] on the calling thread, for this call only, like [optimize]. */
+    @JvmOverloads
+    fun minimize(
+        objective: RealExpr,
+        assumptions: List<BoolExpr> = emptyList(),
+        timeoutMillis: Long? = null,
+    ): SolveResult
+
+    /** Maximizes [objective] on the calling thread, for this call only, like [optimize]. */
+    @JvmOverloads
+    fun maximize(
+        objective: IntExpr,
+        assumptions: List<BoolExpr> = emptyList(),
+        timeoutMillis: Long? = null,
+    ): SolveResult
+
+    /** Maximizes [objective] on the calling thread, for this call only, like [optimize]. */
+    @JvmOverloads
+    fun maximize(
+        objective: RealExpr,
+        assumptions: List<BoolExpr> = emptyList(),
+        timeoutMillis: Long? = null,
+    ): SolveResult
 
     /** Asserts [constraint] in the current frame. */
     fun add(constraint: BoolExpr)

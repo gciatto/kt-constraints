@@ -1,4 +1,4 @@
-import { ModelBuilder, constant, loadKotlin, loadZ3 } from "kt-constraints-interop-js";
+import { ModelBuilder, constant, int, loadKotlin, loadZ3 } from "kt-constraints-interop-js";
 import type { Example } from "./example.mjs";
 
 export const example: Example = {
@@ -36,17 +36,20 @@ export const example: Example = {
             const builder = new ModelBuilder();
             const x = builder.intVar("x", 0n, 9n);
             const y = builder.intVar("y", 0n, 9n);
-            builder.add(x.plus(y).le(constant(12n)));
-            const goal = x.times(constant(2n)).plus(y);
+            builder.add(x.plus(y).le(int(12)));
+            const goal = x.times(int(2)).plus(y);
             const session = optimizer.openSession(builder.build());
             try {
                 if ((await session.maximize(goal)).objective !== 21n) throw new Error("Expected 21");
                 const before = session.push();
-                session.add(y.ge(constant(5n)));
+                session.add(y.ge(int(5)));
                 if ((await session.maximize(goal)).objective !== 19n) throw new Error("Expected 19 in the frame");
                 session.popTo(before);
-                if ((await session.maximize(goal, [x.le(constant(4n))])).objective !== 16n) throw new Error("Expected 16");
+                if ((await session.maximize(goal, [x.le(int(4))])).objective !== 16n) throw new Error("Expected 16");
                 if ((await session.maximize(goal)).objective !== 21n) throw new Error("Expected 21 again");
+                const z = session.intVar("z", 3n, 9n); // declared in the current frame
+                session.add(z.le(x));
+                if ((await session.minimize(x)).objective !== 3n) throw new Error("Expected 3 with z <= x");
             } finally {
                 session.close();
             }

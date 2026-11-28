@@ -64,6 +64,22 @@ fun incrementalOptimizationContract(
         }
     }
 
+    test("incremental-optimization/minimize-and-maximize-are-optimize-shorthands") {
+        ConstraintScope.empty {
+            val x = intVar("x", 0..9)
+            create().use { solver ->
+                solver.openSession(buildModel()).use { session ->
+                    session.maximize(x, listOf(x le 4)).objectiveValue shouldBe BigInteger.of(4)
+                    session.maximize(x).objectiveValue shouldBe BigInteger.of(9)
+                    session.minimize(x).objectiveValue shouldBe BigInteger.ZERO
+                    val z = session.intVar("z", 2, 5)
+                    session.add(z le x)
+                    session.minimize(x).objectiveValue shouldBe BigInteger.TWO
+                }
+            }
+        }
+    }
+
     test("incremental-optimization/logic-and-optimization-interleave-with-checks") {
         ConstraintScope.empty {
             val x = intVar("x", 0..9)
@@ -132,6 +148,8 @@ fun incrementalOptimizationContract(
                     session.popTo(before)
                     session.optimize(Objective.MinimizeReal(r)).status shouldBe SolveStatus.UNBOUNDED
                     session.optimize(Objective.MaximizeReal(r + s), listOf(r le 1)).realObjectiveValue shouldBe Rational.of(3, 2)
+                    session.maximize(r).realObjectiveValue shouldBe Rational.of(3, 2)
+                    session.minimize(r).status shouldBe SolveStatus.UNBOUNDED
                 }
             }
         }

@@ -17,9 +17,9 @@ may also add a constant. **AST** means abstract syntax tree: the expression tree
 
 Integer literals accept `Int`, `Long` and `BigInteger`. Machine integer inputs do not narrow the mathematical sort. There is no unbounded integer-domain factory; `IntDomain.of(BigInteger, BigInteger)` accepts arbitrarily large finite bounds.
 
-`IntDomain` is a canonical union of sorted, disjoint, non-adjacent inclusive `IntInterval`s. Factories: `of(min, max)`, `of(IntRange)`, `values(vararg Long)`, `ofIntervals(...)` and `empty()`. `union` and `intersect` preserve exact sets; `cardinality` is a `BigInteger`. An empty domain contains no possible value.
+`IntDomain` is a canonical union of sorted, disjoint, non-adjacent inclusive `IntInterval`s. Factories: `of(min, max)` (`Int`, `Long` or `BigInteger` bounds), `of(IntRange)`, `values(vararg Long)`, `ofIntervals(...)` and `empty()`. `union` and `intersect` preserve exact sets; `cardinality` is a `BigInteger`. An empty domain contains no possible value.
 
-`Rational.of(...)` and `Rational.parse(...)` represent normalized fractions. Parsing accepts integer, fraction and decimal text; `Rational.parse("0.1")` denotes exactly `1/10`.
+`Rational.of(...)` and `Rational.parse(...)` represent normalized fractions. Parsing accepts integer, fraction and decimal text; `Rational.parse("0.1")` denotes exactly `1/10`. `Rational.of(Double)` and `Rational.of(Float)` read a number as the decimal it is written as, from its shortest text: `Rational.of(0.1)` is also exactly `1/10`. NaN and infinities are rejected.
 
 ## Boolean expressions
 
@@ -55,7 +55,9 @@ Integer literals accept `Int`, `Long` and `BigInteger`. Machine integer inputs d
 | `IntLessOrEqual` | `x le y`, `x ge y` | Non-strict comparison; `ge` reverses operands |
 | `IntToReal` | `x.asRealExpr()` | Exact embedding into real arithmetic |
 
-Arithmetic and comparison overloads accept `Int`, `Long` and `BigInteger` on the right. Division and remainder are not expression nodes.
+Arithmetic and comparison overloads accept `Int`, `Long` and `BigInteger` on the right. With a real expression on
+either side, `+`, `-`, `eq`, `neq`, `lt`, `le`, `gt` and `ge` embed the integer one with `asRealExpr()`: `x + y` is
+real when `y` is. Division and remainder are not expression nodes.
 
 ## Real expressions and relations
 
@@ -70,7 +72,7 @@ Arithmetic and comparison overloads accept `Int`, `Long` and `BigInteger` on the
 | `RealLessThan` | `r lt s`, `r gt s` | Strict comparison |
 | `RealLessOrEqual` | `r le s`, `r ge s` | Non-strict comparison |
 
-Constant overloads accept `Rational`, `Long` or `Int`. There is no product of real variables, implicit integer embedding or floating-point overload. `minimize` and `maximize` also accept a real expression; such a real objective reports exact rational values (`realObjectiveValue`, `realBestBound`), and routes that cannot optimize it reject the model with `Unsupported real objective`.
+Constant overloads accept `Rational`, `Long`, `Int`, `Double` or `Float`; floating-point literals denote the decimal they are written as (`r le 4.5` is `r ≤ 9/2`), never a binary approximation. Integer expressions on the other side are embedded exactly (`r + x`). There is no product of real variables. `minimize` and `maximize` also accept a real expression; such a real objective reports exact rational values (`realObjectiveValue`, `realBestBound`), and routes that cannot optimize it reject the model with `Unsupported real objective`.
 
 ## Bit-vector expressions and relations
 

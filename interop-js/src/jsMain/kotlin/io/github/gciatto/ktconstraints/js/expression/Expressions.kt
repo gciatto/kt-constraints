@@ -1,28 +1,15 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
 
 package io.github.gciatto.ktconstraints.js.expression
-import io.github.gciatto.ktconstraints.core.Rational
 import io.github.gciatto.ktconstraints.core.global.counting.AllDifferent
 import io.github.gciatto.ktconstraints.core.global.counting.BoolCardinality
 import io.github.gciatto.ktconstraints.core.global.counting.CardinalityRelation
 import io.github.gciatto.ktconstraints.core.global.extensional.Element
-import io.github.gciatto.ktconstraints.core.integer.IntLiteral
 import io.github.gciatto.ktconstraints.core.integer.IntToReal
 import io.github.gciatto.ktconstraints.core.integer.arithmetic.LinearSum
-import io.github.gciatto.ktconstraints.core.real.RealLiteral
 import io.github.gciatto.ktconstraints.js.global.count
-import io.github.gciatto.ktconstraints.js.platform.toBigInteger
 import org.gciatto.kt.math.BigInteger
 import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.JsBigInt
-
-/** Exact integer constant. */
-@JsExport
-fun constant(value: JsBigInt): IntExpression = IntExpression(IntLiteral(value.toBigInteger()))
-
-/** Exact real constant written `p`, `p/q` or as a decimal such as `0.1`; other notations are rejected. */
-@JsExport
-fun real(value: String): RealExpression = RealExpression(RealLiteral(Rational.parse(value)))
 
 /** Embeds an integer expression into the reals. */
 @JsExport

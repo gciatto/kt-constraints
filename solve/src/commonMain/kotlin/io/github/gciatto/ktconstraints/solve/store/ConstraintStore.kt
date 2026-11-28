@@ -28,6 +28,20 @@ interface ConstraintStore : AutoCloseable {
         domain: IntDomain,
     ): IntVar
 
+    /** Declares an integer variable over the inclusive interval [min]..[max] owned by this store. */
+    fun intVar(
+        name: String,
+        min: Long,
+        max: Long,
+    ): IntVar = intVar(name, IntDomain.of(min, max))
+
+    /** Declares an integer variable over the inclusive interval [min]..[max] owned by this store. */
+    fun intVar(
+        name: String,
+        min: Int,
+        max: Int,
+    ): IntVar = intVar(name, IntDomain.of(min, max))
+
     /** Declares an exact real variable; stores without exact reals reject it. */
     fun realVar(name: String): RealVar
 

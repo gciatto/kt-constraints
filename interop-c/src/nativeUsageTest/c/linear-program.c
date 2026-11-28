@@ -1,5 +1,6 @@
 // --8<-- [start:program]
 #include <assert.h>
+#include <math.h>
 #include <string.h>
 #include "libktconstraints_api.h"
 
@@ -27,11 +28,12 @@ static void post(ModelBuilder builder, BoolExpression constraint) {
 // --8<-- [start:model]
 // Maximize 3x + 2y with x,y >= 0, x+y <= 4.5 and x+3y <= 6.
 static Model linear_model(ModelBuilder builder, RealExpression x, RealExpression y) {
-    RealExpression zero = KC.realConstant("0");
-    RealExpression two = KC.realConstant("2");
-    RealExpression three = KC.realConstant("3");
-    RealExpression limit = KC.realConstant("4.5"); // Exactly 9/2; "9/2" is accepted too.
-    RealExpression six = KC.realConstant("6");
+    RealExpression zero = KC.realConstantOf(0);
+    RealExpression two = KC.realConstantOf(2);
+    RealExpression three = KC.realConstantOf(3);
+    // The decimal 4.5 is written as: exactly 9/2, like KC.rationalConstant(9, 2) or KC.realConstant("4.5").
+    RealExpression limit = KC.realConstantOf(4.5);
+    RealExpression six = KC.realConstantOf(6);
     RealExpression sum = KC.RealExpression.plus(x, y);
     RealExpression threeY = KC.RealExpression.times(three, y);
     RealExpression row = KC.RealExpression.plus(x, threeY);
@@ -109,8 +111,16 @@ static void mixed_integer_lp(void) {
     DISPOSE(builder);
 }
 
+// Constants that are not exact numbers are rejected with NULL.
+static void invalid_constants(void) {
+    assert(KC.realConstantOf(NAN).pinned == NULL);
+    assert(KC.realConstantOf(INFINITY).pinned == NULL);
+    assert(KC.rationalConstant(1, 0).pinned == NULL);
+}
+
 int main(void) {
     lib = libktconstraints_symbols();
+    invalid_constants();
     continuous_lp();
     mixed_integer_lp();
     return 0;

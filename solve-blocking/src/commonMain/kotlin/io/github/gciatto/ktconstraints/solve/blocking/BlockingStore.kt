@@ -44,6 +44,13 @@ expect class BlockingStore : AutoCloseable {
         max: Long,
     ): IntVar
 
+    /** Declares an integer variable over the inclusive interval [min]..[max]. */
+    fun intVar(
+        name: String,
+        min: Int,
+        max: Int,
+    ): IntVar
+
     /** Declares an exact real variable, where the store supports reals. */
     fun realVar(name: String): RealVar
 
