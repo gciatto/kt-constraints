@@ -338,6 +338,7 @@ sealed class Rational : Comparable<Rational> {
         private const val LONG_BITS = 63
         private val LONG_MIN = BigInteger.of(Long.MIN_VALUE)
         private val TEXT = Regex("-?[0-9]+(/[0-9]+|\\.[0-9]+)?")
+        private val NUMBER = Regex("(-?[0-9]+)(?:\\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?")
 
         /** Normalizes [numerator] / [denominator]; a zero denominator is rejected. */
         @JvmStatic
@@ -368,6 +369,31 @@ sealed class Rational : Comparable<Rational> {
                 of(BigInteger.of(numerator), BigInteger.of(denominator))
             }
 
+        /** Normalizes [numerator] / [denominator] from `Int`s. */
+        @JvmStatic
+        @JvmOverloads
+        fun of(
+            numerator: Int,
+            denominator: Int = 1,
+        ): Rational = of(numerator.toLong(), denominator.toLong())
+
+        /**
+         * The decimal number that [value] is written as, read from its shortest round-trip text: `0.1` is exactly
+         * `1/10`, not the nearest binary fraction. NaN and infinities are rejected.
+         */
+        @JvmStatic
+        fun of(value: Double): Rational {
+            require(value.isFinite()) { "Not a finite number: $value" }
+            return decimal(value.toString())
+        }
+
+        /** The decimal number that [value] is written as, like [of] for `Double`; NaN and infinities are rejected. */
+        @JvmStatic
+        fun of(value: Float): Rational {
+            require(value.isFinite()) { "Not a finite number: $value" }
+            return decimal(value.toString())
+        }
+
         /** Parses `p`, `p/q` or a decimal `p.d` exactly; exponents and other notations are rejected. */
         @JvmStatic
         fun parse(text: String): Rational {
@@ -378,6 +404,15 @@ sealed class Rational : Comparable<Rational> {
             }
             val parts = text.split('/')
             return of(BigInteger.of(parts[0]), if (parts.size == 2) BigInteger.of(parts[1]) else BigInteger.ONE)
+        }
+
+        // Platform number text: `4.5`, `1.0E-7` (JVM, Native) or `1e-7`, `1e+21` (JS).
+        private fun decimal(text: String): Rational {
+            val match = requireNotNull(NUMBER.matchEntire(text)) { "Not a decimal number: $text" }
+            val (whole, fraction, exponent) = match.destructured
+            val digits = BigInteger.of(whole + fraction)
+            val scale = (exponent.ifEmpty { "0" }.removePrefix("+").toInt()) - fraction.length
+            return if (scale >= 0) of(digits * BigInteger.TEN.pow(scale)) else of(digits, BigInteger.TEN.pow(-scale))
         }
     }
 }

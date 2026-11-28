@@ -2,7 +2,7 @@
 
 A linear program (LP) optimizes a linear objective over continuous real variables subject to linear constraints.
 A mixed-integer linear program (MILP) also has integer variables. Both use ordinary models: declare real
-variables with `realVar`, embed integers with `asRealExpr()`, and set one integer or real objective.
+variables with `realVar`, mix them with integer expressions, and set one integer or real objective.
 
 The examples use the pure-Kotlin exact solver. Kotlin uses the same common API on JVM, JS and Native;
 Java uses `BlockingSolver`, and TypeScript/JavaScript uses the exported ES module. No external solver runtime
@@ -68,7 +68,9 @@ Require `x` to be an integer in `0..10`, keeping `y` real. The optimum becomes `
     ```
 
 Java additionally imports `IntVar` from `core.integer`. The Kotlin imports from section 1 cover both examples.
-Write fractions and decimals as exact text (`Rational.parse("4.5")` or `real("4.5")`); the value is `9/2`.
+Decimal literals are exact: Kotlin and Java `4.5`, C `realConstantOf(4.5)` and TypeScript `real(4.5)` all denote
+`9/2`, as do the texts `Rational.parse("4.5")` and `real("4.5")`. Kotlin and Java add integer and real
+expressions directly; C and TypeScript convert integers with `toReal()`.
 TypeScript uses distinct names `minimizeReal` and `maximizeReal` for real objectives.
 
 The MILP examples then replace the objective with integer `x`, keeping the real constraints. Its optimum is 4,

@@ -2,15 +2,24 @@
 
 package io.github.gciatto.ktconstraints.js
 
+import io.github.gciatto.ktconstraints.core.Rational
+import io.github.gciatto.ktconstraints.core.integer.IntLiteral
+import io.github.gciatto.ktconstraints.core.real.RealLiteral
 import io.github.gciatto.ktconstraints.js.expression.BoolExpression
+import io.github.gciatto.ktconstraints.js.expression.IntExpression
+import io.github.gciatto.ktconstraints.js.expression.RealExpression
 import io.github.gciatto.ktconstraints.js.expression.constant
+import io.github.gciatto.ktconstraints.js.expression.int
+import io.github.gciatto.ktconstraints.js.expression.rational
 import io.github.gciatto.ktconstraints.js.expression.real
 import io.github.gciatto.ktconstraints.js.solve.Solver
 import io.github.gciatto.ktconstraints.solve.kotlin.KotlinBackend
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.datatest.withTests
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.await
+import org.gciatto.kt.math.BigInteger
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsBigInt
 import kotlin.js.Promise
@@ -19,6 +28,61 @@ import kotlin.js.jsTypeOf
 /** Exercises exported JavaScript method names and values with a test-only backend dependency. */
 class KotlinFacadeSpec :
     FunSpec({
+        fun integer(value: Any) = (value as IntExpression).expr
+
+        fun rationalValue(value: Any) = (value as RealExpression).expr
+
+        withTests(
+            nameFn = { "literals/int/${it.first}" },
+            listOf<Pair<Any, Long>>(7.0 to 7, -3.0 to -3, "42" to 42, "-5" to -5, jsInteger("9") to 9),
+        ) { (value, expected) ->
+            integer(int(value)) shouldBe IntLiteral(expected)
+            integer(constant(value)) shouldBe IntLiteral(expected)
+        }
+
+        withTests(
+            nameFn = { "literals/real/${it.first}" },
+            listOf<Pair<Any, Rational>>(
+                0.1 to Rational.of(1, 10),
+                4.5 to Rational.of(9, 2),
+                1e-7 to Rational.of(1, 10_000_000),
+                3.0 to Rational.of(3),
+                "4.5" to Rational.of(9, 2),
+                "-2/6" to Rational.of(-1, 3),
+                "7" to Rational.of(7),
+                jsInteger("5") to Rational.of(5),
+            ),
+        ) { (value, expected) ->
+            rationalValue(real(value)) shouldBe RealLiteral(expected)
+            rationalValue(rational(value)) shouldBe RealLiteral(expected)
+        }
+
+        test("literals/constant-picks-the-sort-from-the-value") {
+            rationalValue(constant(0.5)) shouldBe RealLiteral(Rational.of(1, 2))
+            rationalValue(constant("2.5")) shouldBe RealLiteral(Rational.of(5, 2))
+            rationalValue(constant("1/3")) shouldBe RealLiteral(Rational.of(1, 3))
+            rationalValue(constant(4.0, 2.0)) shouldBe RealLiteral(Rational.of(2))
+            integer(constant("123456789012345678901234567890")) shouldBe IntLiteral(BigInteger.of("123456789012345678901234567890"))
+        }
+
+        test("literals/rational-divides-exactly") {
+            rationalValue(rational(1.0, 3.0)) shouldBe RealLiteral(Rational.of(1, 3))
+            rationalValue(rational("1.5", 0.5)) shouldBe RealLiteral(Rational.of(3))
+            rationalValue(rational(jsInteger("2"), "4")) shouldBe RealLiteral(Rational.of(1, 2))
+        }
+
+        test("literals/inexact-or-invalid-values-are-rejected") {
+            shouldThrow<IllegalArgumentException> { int(1.5) }
+            shouldThrow<IllegalArgumentException> { int(9007199254740992.0) }
+            shouldThrow<IllegalArgumentException> { int("1.5") }
+            shouldThrow<IllegalArgumentException> { constant(9007199254740992.0) }
+            shouldThrow<IllegalArgumentException> { real(Double.NaN) }
+            shouldThrow<IllegalArgumentException> { real(Double.POSITIVE_INFINITY) }
+            shouldThrow<IllegalArgumentException> { real("1e3") }
+            shouldThrow<IllegalArgumentException> { rational(1.0, 0.0) }
+            shouldThrow<IllegalArgumentException> { real(true) }
+        }
+
         test("portable facade resolves a JavaScript Promise with an exact bigint") {
             val solver = Solver(KotlinBackend().createSolver()).asDynamic()
             try {

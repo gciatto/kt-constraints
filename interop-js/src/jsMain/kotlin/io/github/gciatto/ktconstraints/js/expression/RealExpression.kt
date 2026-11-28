@@ -1,6 +1,6 @@
 package io.github.gciatto.ktconstraints.js.expression
-import io.github.gciatto.ktconstraints.core.Rational
 import io.github.gciatto.ktconstraints.core.real.RealExpr
+import io.github.gciatto.ktconstraints.js.platform.rationalOf
 
 /** Immutable exact linear real expression; constants come from [real], integers embed through [asRealExpression]. */
 @JsExport
@@ -13,8 +13,11 @@ class RealExpression internal constructor(
     /** Exact difference. */
     fun minus(other: RealExpression): RealExpression = RealExpression(expr - other.expr)
 
-    /** Scales by an exact constant written `p`, `p/q` or as a decimal such as `0.1`; products stay linear. */
-    fun scale(factor: String): RealExpression = RealExpression(expr * Rational.parse(factor))
+    /**
+     * Scales by an exact constant, a number read as the decimal it is written as or a string `p`, `p/q` or `p.d`, as
+     * by [real]; products stay linear.
+     */
+    fun scale(factor: Any): RealExpression = RealExpression(expr * rationalOf(factor))
 
     /** Exact negation. */
     fun negate(): RealExpression = RealExpression(-expr)

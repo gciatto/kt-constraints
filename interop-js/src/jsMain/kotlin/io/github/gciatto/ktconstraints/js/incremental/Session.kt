@@ -1,26 +1,40 @@
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
 package io.github.gciatto.ktconstraints.js.incremental
+import io.github.gciatto.ktconstraints.core.domain.IntDomain
 import io.github.gciatto.ktconstraints.js.expression.BoolExpression
 import io.github.gciatto.ktconstraints.js.expression.IntExpression
 import io.github.gciatto.ktconstraints.js.expression.RealExpression
 import io.github.gciatto.ktconstraints.js.platform.AbortSignal
 import io.github.gciatto.ktconstraints.js.platform.cancellable
+import io.github.gciatto.ktconstraints.js.platform.toBigInteger
 import io.github.gciatto.ktconstraints.js.solve.Outcome
 import io.github.gciatto.ktconstraints.model.Objective
 import io.github.gciatto.ktconstraints.solve.incremental.IncrementalSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsBigInt
 import kotlin.js.Promise
 
 /**
  * Incremental assertion store over a model's variables with reversible frames. Repeated checks are satisfiability
  * queries, not propagation; optimizations re-optimize the active assertions. One check or optimization at a time.
  */
+@Suppress("TooManyFunctions") // One method per session operation; JavaScript cannot overload real objectives.
 @JsExport
 class Session internal constructor(
     private val session: IncrementalSession,
 ) {
     private val scope = CoroutineScope(SupervisorJob())
+
+    /** Declares a fresh integer variable over the inclusive interval [min]..[max] in the current frame. */
+    fun intVar(
+        name: String,
+        min: JsBigInt,
+        max: JsBigInt,
+    ): IntExpression = IntExpression(session.intVar(name, IntDomain.of(min.toBigInteger(), max.toBigInteger())))
 
     /** Asserts [constraint] in the current frame. */
     fun add(constraint: BoolExpression) = session.add(constraint.expr)

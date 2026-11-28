@@ -16,7 +16,6 @@ suited to the problem and platform, and reports which solver answered and what i
 problems, the full reference with the [API docs](https://gciatto.github.io/kt-constraints/api/), and how it all works inside.
 
 ```kotlin
-import io.github.gciatto.ktconstraints.core.Rational
 import io.github.gciatto.ktconstraints.model.ConstraintScope
 import io.github.gciatto.ktconstraints.solve.kotlin.KotlinBackend
 import io.github.gciatto.ktconstraints.solve.spi.withSolver
@@ -26,9 +25,9 @@ suspend fun main() =
         val x = intVar("x", 0..10)
         val y = realVar("y")
         add(y ge 0)
-        add((x.asRealExpr() + y) le Rational.parse("4.5"))
-        add((x.asRealExpr() + y * 3) le 6)
-        maximize(x.asRealExpr() * 3 + y * 2)
+        add((x + y) le 4.5)
+        add((x + y * 3) le 6)
+        maximize(x * 3 + y * 2)
 
         val result = KotlinBackend().withSolver { it.solve(buildModel()) }
         println("${result.status}: ${result.realObjectiveValue}") // OPTIMAL: 13

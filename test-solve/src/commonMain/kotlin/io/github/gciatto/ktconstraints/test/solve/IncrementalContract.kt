@@ -167,6 +167,28 @@ fun incrementalContract(
         }
     }
 
+    test("incremental-contract/session-variables-are-declared-in-the-current-frame") {
+        ConstraintScope.empty {
+            val x = intVar("x", 0..3)
+            create().use { solver ->
+                solver.openSession(buildModel()).use { session ->
+                    val y = session.intVar("y", 2, 7)
+                    session.add(IntLessThan(x, y))
+                    session.add(IntEquality(x, IntLiteral(3)))
+                    val checkpoint = session.push()
+                    val z = session.intVar("z", 0L, 1L)
+                    session.add(IntLessOrEqual(y, z))
+                    session.check().status shouldBe CheckStatus.UNSATISFIABLE
+                    session.popTo(checkpoint)
+                    shouldThrow<IllegalArgumentException> { session.add(IntEquality(z, IntLiteral(0))) }
+                    val result = session.check()
+                    result.status shouldBe CheckStatus.SATISFIABLE
+                    (result.assignment?.valueOf(y)?.let { it > BigInteger.of(3) && it <= BigInteger.of(7) }) shouldBe true
+                }
+            }
+        }
+    }
+
     test("incremental-contract/popping-a-frame-forgets-its-declarations") {
         ConstraintScope.empty {
             val x = intVar("x", 0..3)

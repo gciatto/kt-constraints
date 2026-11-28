@@ -61,6 +61,43 @@ class RationalSpec :
             shouldThrow<IllegalArgumentException> { Rational.parse("1/0") }
         }
 
+        withTests(
+            nameFn = { "rational/doubles-are-read-as-written/${it.first}" },
+            listOf(
+                0.1 to Rational.of(1, 10),
+                4.5 to Rational.of(9, 2),
+                -0.125 to Rational.of(-1, 8),
+                2.0 to Rational.of(2),
+                -0.0 to Rational.ZERO,
+                123456.789 to Rational.of(123456789, 1000),
+                1e-7 to Rational.of(1, 10_000_000),
+                1e21 to Rational.of(BigInteger.TEN.pow(21)),
+            ),
+        ) { (value, expected) ->
+            Rational.of(value) shouldBe expected
+        }
+
+        withTests(
+            nameFn = { "rational/floats-are-read-as-written/${it.first}" },
+            listOf(0.1f to Rational.of(1, 10), 4.5f to Rational.of(9, 2), -2.25f to Rational.of(-9, 4)),
+        ) { (value, expected) ->
+            Rational.of(value) shouldBe expected
+        }
+
+        test("rational/non-finite-numbers-are-rejected") {
+            listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { value ->
+                shouldThrow<IllegalArgumentException> { Rational.of(value) }
+            }
+            shouldThrow<IllegalArgumentException> { Rational.of(Float.NaN) }
+        }
+
+        test("rational/int-and-long-factories-agree") {
+            val numerator = 6
+            val denominator = -4
+            Rational.of(numerator, denominator) shouldBe Rational.of(numerator.toLong(), denominator.toLong())
+            Rational.of(numerator) shouldBe Rational.of(6L)
+        }
+
         test("rational/integers-are-recognized") {
             Rational.of(6, 3).isInteger shouldBe true
             Rational.of(1, 3).isInteger shouldBe false

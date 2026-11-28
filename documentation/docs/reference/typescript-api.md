@@ -9,11 +9,24 @@
 | `new ModelBuilder()` | `intVar(name, min, max)`, `boolVar(name)`, `realVar(name)`, `add`, `minimize`, `maximize`, `minimizeReal`, `maximizeReal`, `minimizeViolations`, `satisfy`, `build` |
 | `IntExpression` | `plus`, `minus`, `times`, `negate`, `eq`, `neq`, `lt`, `le`, `gt`, `ge` |
 | `BoolExpression` | `and`, `or`, `implies`, `iff`, `not` |
-| `RealExpression` | `plus`, `minus`, `scale(factorText)`, `negate`, `eq`, `neq`, `lt`, `le`, `gt`, `ge` |
-| Constant/conversion functions | `constant(bigint)`, `real(text)`, `asRealExpression(integerExpression)`, `asIntExpression(booleanExpression)` |
+| `RealExpression` | `plus`, `minus`, `scale(factor)`, `negate`, `eq`, `neq`, `lt`, `le`, `gt`, `ge` |
+| Constant functions | `int(value)`, `real(value)`, `rational(numerator, denominator?)`, `constant(numerator, denominator?)` |
+| Conversion functions | `integer.toReal()`, `asRealExpression(integerExpression)`, `asIntExpression(booleanExpression)` |
 | `Model` | Immutable snapshot returned by `build()` |
 
-Integer bounds, constants and weights are `bigint`; integer results do not round through `number`. Real constants and scale factors use exact integer, fraction or decimal strings. `minimizeViolations(constraints, weights)` takes parallel arrays with non-negative `bigint` weights, replaces the objective, and returns the integer penalty expression.
+Integer bounds and weights are `bigint`; integer results do not round through `number`. JavaScript numbers cannot
+tell integers from reals, so constants say which they are:
+
+| Function | Accepts | Returns |
+|---|---|---|
+| `int(value)` | `bigint`, a safe-integer `number`, or an integer string; fractions and numbers beyond ±2^53 are rejected | `IntExpression` |
+| `real(value)` | `number`, read as the decimal it is written as (`0.1` is `1/10`), `bigint`, or a string `p`, `p/q` or `p.d` | `RealExpression` |
+| `rational(numerator, denominator?)` | One or two values, each read as by `real`; their exact quotient, rejecting a zero denominator | `RealExpression` |
+| `constant(numerator, denominator?)` | A `bigint`, a safe-integer `number` or an integer string gives an integer; a fractional `number` or a `p.d` or `p/q` string gives a real; two values give their real quotient | `IntExpression` or `RealExpression` |
+
+`constant(4.0)` is an integer, because `4.0 === 4` in JavaScript; use `real(4)` for a real. TypeScript declares these
+parameters, and `constant`'s result, as `any`, since Kotlin/JS exports no union types: invalid values are rejected
+when called. `RealExpression.scale` takes the same values as `real`. `minimizeViolations(constraints, weights)` takes parallel arrays with non-negative `bigint` weights, replaces the objective, and returns the integer penalty expression.
 
 Builder names must be unique, and expressions may only reference that builder's variables. Integer objectives use `minimize`/`maximize`; real objectives use `minimizeReal`/`maximizeReal`. See [LP/MILP models](../how-to/linear-programs.md) for tested examples. The facade does not export numeric tolerance options or a HiGHS loader; Kotlin/JS can use those APIs directly. There is no exported bit-vector facade, arbitrary projection setter, constraint metadata builder or allowed-tuple `Table` wrapper.
 

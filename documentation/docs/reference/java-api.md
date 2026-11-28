@@ -14,9 +14,10 @@
 | `JvmUtils.toJava(BigInteger)` | kt-math's lossless conversion back to `java.math.BigInteger` |
 | `JavaNumbers.rational(BigDecimal)` | Exact decimal-to-rational conversion |
 | `Rational.parse(text)` | Exact integer, fraction or decimal parsing |
+| `Rational.of(double)`, `Rational.of(float)` | The decimal the number is written as, from its shortest text; NaN and infinities are rejected |
 | `Assignment.intValueOf` / `longValueOf` | Checked machine integer extraction; throws `ArithmeticException` on overflow |
 
-Arithmetic, comparison, Boolean and conversion operators are instance methods of the expression interfaces: `x.plus(3)`, `x.minus(y).eq(1)`, `p.and(q)`, `p.not()`, `x.negate()` (or `x.unaryMinus()`), `n.asRealExpr()`, `p.asIntExpr()`. Helpers without a receiver expression are static: `Expressions.sum(terms).le(5)`, `Expressions.allDifferent(x, y)`. Symbolic equality is `eq`; object equality remains `equals`. There are no `double` arithmetic overloads. Full core node constructors remain available where the DSL has no wrapper, such as `Table` and bit-vector nodes. See [Modelling language](modelling-language.md).
+Arithmetic, comparison, Boolean and conversion operators are instance methods of the expression interfaces: `x.plus(3)`, `x.minus(y).eq(1)`, `p.and(q)`, `p.not()`, `x.negate()` (or `x.unaryMinus()`), `n.asRealExpr()`, `p.asIntExpr()`. Helpers without a receiver expression are static: `Expressions.sum(terms).le(5)`, `Expressions.allDifferent(x, y)`. Symbolic equality is `eq`; object equality remains `equals`. Integer arguments accept `int`, `long` and `BigInteger`; real arguments also accept `double` and `float`, read as the decimal they are written as (`y.le(4.5)` is `y ≤ 9/2`). Integer and real expressions mix directly: `x.plus(y)` with an integer `x` and a real `y` is a real expression. Full core node constructors remain available where the DSL has no wrapper, such as `Table` and bit-vector nodes. See [Modelling language](modelling-language.md).
 
 `minimize`/`maximize` accept integer or real expressions; real objectives return `Rational` through `getRealObjectiveValue()` and `getRealBestBound()`. See [solve LP and MILP models](../how-to/linear-programs.md) for tested Java examples and explicit floating-point tolerance consent.
 
@@ -40,7 +41,7 @@ Overloads omit optional solve options, assumptions or timeouts. `solve` blocks t
 
 A stream yields `SolutionFound` events followed by one `SolveCompleted`; close it when stopping early. The final result is available through the completion event or `getTerminalResult()`. Use try-with-resources for the solver and stream.
 
-`openSession` requires an `IncrementalConstraintSolver`; unsupported routes throw `UnsupportedOperationException`. `push` returns an owner-specific `Checkpoint`; `popTo` invalidates it and newer checkpoints. Session checks return `CheckResult`, with an optional sufficient assumption core. `optimize` takes an `Objective`, such as `new Objective.Maximize(expr)` or `new Objective.MaximizeReal(realExpr)`, for that call only and returns a `SolveResult`. There is no `declare` wrapper on `BlockingSession`.
+`openSession` requires an `IncrementalConstraintSolver`; unsupported routes throw `UnsupportedOperationException`. `push` returns an owner-specific `Checkpoint`; `popTo` invalidates it and newer checkpoints. Session checks return `CheckResult`, with an optional sufficient assumption core. `optimize` takes an `Objective`, such as `new Objective.Maximize(expr)` or `new Objective.MaximizeReal(realExpr)`, for that call only and returns a `SolveResult`; `minimize(expr)` and `maximize(expr)` are its shorthands for integer and real expressions. `intVar(name, min, max)` declares a fresh variable in the current frame; there is no `declare` wrapper on `BlockingSession`.
 
 ## Constraint stores
 

@@ -29,6 +29,9 @@ interface IntDomain : Domain {
     /** Checks machine integer membership without narrowing. */
     operator fun contains(value: Long): Boolean = contains(BigInteger.of(value))
 
+    /** Checks machine integer membership without narrowing. */
+    operator fun contains(value: Int): Boolean = contains(value.toLong())
+
     /** Returns the canonical set union. */
     fun union(other: IntDomain): IntDomain = ofIntervals(intervals + other.intervals)
 
@@ -56,6 +59,13 @@ interface IntDomain : Domain {
             min: Long,
             max: Long,
         ): IntDomain = of(BigInteger.of(min), BigInteger.of(max))
+
+        /** Creates an inclusive integer interval. */
+        @JvmStatic
+        fun of(
+            min: Int,
+            max: Int,
+        ): IntDomain = of(min.toLong(), max.toLong())
 
         /** Creates an inclusive interval with arbitrary-precision bounds. */
         @JvmStatic

@@ -47,7 +47,7 @@ A stream is single-pass. Close it if you stop reading early. Satisfaction enumer
 | `BlockingSolver.of(backend)` | Create a solver from the backend without taking ownership of the backend |
 | `BlockingSolver.solve`, `solutions`, `openSession` | Blocking `SolveResult`; a `BlockingSolutionStream`; a `BlockingSession` (`UnsupportedOperationException` for routes without sessions) |
 | `BlockingSolutionStream` | `Iterator<SolutionEvent>` and `AutoCloseable`, so `for (event in stream)` reads solutions and then one completion; `terminalResult`, `cancel` |
-| `BlockingSession` | `add`, `push`, `popTo`, blocking `check(assumptions, timeoutMillis)` and `optimize(objective, assumptions, timeoutMillis)` |
+| `BlockingSession` | `intVar`, `add`, `push`, `popTo`, blocking `check(assumptions, timeoutMillis)`, `optimize(objective, assumptions, timeoutMillis)`, `minimize` and `maximize` |
 | `ConstraintStore.blocking()`, `BlockingStore.of(store)` | Take ownership of a store with blocking `constrain`, `entails` and `explain` |
 | `SolverBackendLoader<B>.load()` | Suspending factory of a backend whose runtime starts asynchronously; implemented by `AutoBackend.Companion`, `Z3` and `Z3JsBackend.Companion` |
 | `loadAutoBackend(strategy, policy)` | JVM and Native, in `:solve-auto`: blocking counterpart of `AutoBackend.load` (Java: `AutoBackends.loadAutoBackend()`) |
@@ -89,11 +89,13 @@ An **incremental session** keeps assertions between checks. A **frame** groups c
 |---|---|
 | `descriptor` | Engine and route executing the session |
 | `declare(variable)` | Add a variable and its domain to the current frame and output projection; reject already declared variables and unsupported sorts |
+| `intVar(name, domain)`, `intVar(name, min, max)` | Create a fresh integer variable (bounds as `Int` or `Long`) and `declare` it |
 | `add(constraint)` | Assert in the current frame; foreign variables and unsupported nodes leave the session unchanged |
 | `push()` | Open a frame and return an opaque `Checkpoint` for the state before that frame's changes |
 | `popTo(checkpoint)` | Remove that frame and all newer frames, including their variables; invalidate those checkpoints |
 | `check(assumptions, timeoutMillis)` | Suspending satisfiability query; assumptions hold for this call only; defaults are an empty list and no timeout |
 | `optimize(objective, assumptions, timeoutMillis)` | Suspending optimization of an `Objective` (integer or real) over the active assertions plus assumptions; the objective and assumptions hold for this call only. Returns a `SolveResult` with batch meaning: `OPTIMAL`, `FEASIBLE` with an incumbent and any available bound after a limit, `INFEASIBLE`, `UNBOUNDED` or `UNKNOWN`. Routes declare `INCREMENTAL_OPTIMIZATION` |
+| `minimize(expression, assumptions, timeoutMillis)`, `maximize(...)` | Shorthands for `optimize` with `Objective.Minimize`/`Maximize` (integer expression) or `MinimizeReal`/`MaximizeReal` (real expression) |
 | `close()` | Idempotent resource release |
 
 A checkpoint belongs to one session; stale or foreign checkpoints are errors. Use one consumer per session. `CheckResult` reports `CheckStatus`, assignment, descriptor, termination, metadata and optional assumption `unsatCore`. The core is a sufficient subset, not necessarily the smallest one; see [Results and statuses](results-and-statuses.md#incremental-checkresult) and [Use incremental sessions](../how-to/incremental-sessions.md).
