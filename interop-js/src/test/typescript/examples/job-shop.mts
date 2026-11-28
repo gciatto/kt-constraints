@@ -1,6 +1,6 @@
 // --8<-- [start:program]
 // --8<-- [start:imports]
-import { ModelBuilder, constant, disjunctive, loadZ3 } from "kt-constraints-interop-js";
+import { ModelBuilder, disjunctive, int, loadZ3 } from "kt-constraints-interop-js";
 // --8<-- [end:imports]
 
 export const jobShop = {
@@ -12,13 +12,13 @@ export const jobShop = {
         const a1 = builder.intVar("A-machine1", 0n, 8n);
         const b0 = builder.intVar("B-machine1", 0n, 8n);
         const b1 = builder.intVar("B-machine0", 0n, 8n);
-        builder.add(a0.plus(constant(3n)).le(a1));
-        builder.add(b0.plus(constant(2n)).le(b1));
+        builder.add(a0.plus(int(3)).le(a1));
+        builder.add(b0.plus(int(2)).le(b1));
         builder.add(disjunctive([a0, b1], [3n, 1n]));
         builder.add(disjunctive([a1, b0], [2n, 2n]));
         const finish = builder.intVar("finish", 0n, 10n);
-        builder.add(a1.plus(constant(2n)).le(finish));
-        builder.add(b1.plus(constant(1n)).le(finish));
+        builder.add(a1.plus(int(2)).le(finish));
+        builder.add(b1.plus(int(1)).le(finish));
         builder.minimize(finish);
         // --8<-- [end:model]
         // --8<-- [start:solve]

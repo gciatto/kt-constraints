@@ -31,7 +31,7 @@ static Model linear_model(ModelBuilder builder, RealExpression x, RealExpression
     RealExpression zero = KC.realConstantOf(0);
     RealExpression two = KC.realConstantOf(2);
     RealExpression three = KC.realConstantOf(3);
-    // The decimal 4.5 is written as: exactly 9/2, like KC.rationalConstant(9, 2) or KC.realConstant("4.5").
+    // The decimal literal 4.5 denotes exactly 9/2, like KC.rationalConstant(9, 2) or KC.realConstant("4.5").
     RealExpression limit = KC.realConstantOf(4.5);
     RealExpression six = KC.realConstantOf(6);
     RealExpression sum = KC.RealExpression.plus(x, y);

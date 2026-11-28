@@ -41,7 +41,7 @@ Overloads omit optional solve options, assumptions or timeouts. `solve` blocks t
 
 A stream yields `SolutionFound` events followed by one `SolveCompleted`; close it when stopping early. The final result is available through the completion event or `getTerminalResult()`. Use try-with-resources for the solver and stream.
 
-`openSession` requires an `IncrementalConstraintSolver`; unsupported routes throw `UnsupportedOperationException`. `push` returns an owner-specific `Checkpoint`; `popTo` invalidates it and newer checkpoints. Session checks return `CheckResult`, with an optional sufficient assumption core. `optimize` takes an `Objective`, such as `new Objective.Maximize(expr)` or `new Objective.MaximizeReal(realExpr)`, for that call only and returns a `SolveResult`; `minimize(expr)` and `maximize(expr)` are its shorthands for integer and real expressions. `intVar(name, min, max)` declares a fresh variable in the current frame; there is no `declare` wrapper on `BlockingSession`.
+`openSession` requires an `IncrementalConstraintSolver`; unsupported routes throw `UnsupportedOperationException`. `push` returns an owner-specific `Checkpoint`; `popTo` invalidates it and newer checkpoints. Session checks return `CheckResult`, with an optional sufficient assumption core. Use `session.minimize(expr)` or `session.maximize(expr)` for integer or real optimization; each returns a `SolveResult` and applies its objective for that call only. `optimize(objective)` also accepts an explicit `Objective`. `intVar(name, min, max)` declares a fresh variable in the current frame; there is no `declare` wrapper on `BlockingSession`.
 
 ## Constraint stores
 

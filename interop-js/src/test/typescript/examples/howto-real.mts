@@ -10,7 +10,7 @@ export const example: Example = {
             // --8<-- [start:real]
             const builder = new ModelBuilder();
             const r = builder.realVar("r");
-            builder.add(r.eq(real("0.1")));
+            builder.add(r.eq(real(0.1)));
             const outcome = await solver.solve(builder.build());
             if (outcome.solution?.realValueOf(r) !== "1/10") throw new Error("Expected exact tenth");
             // --8<-- [end:real]

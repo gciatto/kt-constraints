@@ -2,7 +2,6 @@ package io.github.gciatto.ktconstraints.interop;
 
 import io.github.gciatto.ktconstraints.core.Rational;
 import io.github.gciatto.ktconstraints.core.bool.BoolExpr;
-import io.github.gciatto.ktconstraints.core.domain.IntDomain;
 import io.github.gciatto.ktconstraints.core.integer.IntVar;
 import io.github.gciatto.ktconstraints.core.real.RealVar;
 import io.github.gciatto.ktconstraints.dsl.Expressions;
@@ -49,8 +48,8 @@ public final class JavaUsage {
     /** Blocking satisfaction: x + y = 10, x > y, all different, over 1..10. */
     public static void satisfy(SolverBackend backend) {
         ConstraintScope scope = ConstraintScope.empty();
-        IntVar x = scope.intVar("x", IntDomain.of(BigInteger.of(1), BigInteger.of(10)));
-        IntVar y = scope.intVar("y", IntDomain.of(BigInteger.of(1), BigInteger.of(10)));
+        IntVar x = scope.intVar("x", 1, 10);
+        IntVar y = scope.intVar("y", 1, 10);
         scope.add(x.plus(y).eq(10));
         scope.add(x.gt(y).and(Expressions.allDifferent(x, y)));
         ConstraintModel model = scope.buildModel();
@@ -66,8 +65,8 @@ public final class JavaUsage {
     /** Asynchronous optimization: maximize 3x - y subject to x + y <= 12 over 0..10, optimum 30. */
     public static void optimizeAsync(SolverBackend backend) throws Exception {
         ConstraintScope scope = ConstraintScope.empty();
-        IntVar x = scope.intVar("x", IntDomain.of(BigInteger.of(0), BigInteger.of(10)));
-        IntVar y = scope.intVar("y", IntDomain.of(BigInteger.of(0), BigInteger.of(10)));
+        IntVar x = scope.intVar("x", 0, 10);
+        IntVar y = scope.intVar("y", 0, 10);
         scope.add(x.plus(y).le(12));
         scope.maximize(x.times(3).minus(y));
         ConstraintModel model = scope.buildModel();
@@ -82,8 +81,8 @@ public final class JavaUsage {
     /** Iterates every solution of x < y over 0..2, then reads the single completion event. */
     public static void enumerate(SolverBackend backend) {
         ConstraintScope scope = ConstraintScope.empty();
-        IntVar x = scope.intVar("x", IntDomain.of(BigInteger.of(0), BigInteger.of(2)));
-        IntVar y = scope.intVar("y", IntDomain.of(BigInteger.of(0), BigInteger.of(2)));
+        IntVar x = scope.intVar("x", 0, 2);
+        IntVar y = scope.intVar("y", 0, 2);
         scope.add(x.lt(y));
         List<String> found = new ArrayList<>();
         SolveCompleted completion = null;
@@ -109,7 +108,7 @@ public final class JavaUsage {
         java.math.BigInteger huge = java.math.BigInteger.ONE.shiftLeft(70);
         BigInteger value = JvmUtils.toKotlin(huge);
         ConstraintScope scope = ConstraintScope.empty();
-        IntVar x = scope.intVar("x", IntDomain.of(BigInteger.ZERO, value.times(BigInteger.of(2))));
+        IntVar x = scope.intVar("x", BigInteger.ZERO, value.times(BigInteger.of(2)));
         scope.add(x.minus(value).eq(1));
         try (BlockingSolver solver = BlockingSolver.of(backend)) {
             BigInteger result = solver.solve(scope.buildModel()).getAssignment().valueOf(x);
@@ -122,7 +121,7 @@ public final class JavaUsage {
         ConstraintScope scope = ConstraintScope.empty();
         List<IntVar> pigeons = new ArrayList<>();
         for (int i = 0; i < 13; i++) {
-            pigeons.add(scope.intVar("p" + i, IntDomain.of(BigInteger.ZERO, BigInteger.of(11))));
+            pigeons.add(scope.intVar("p" + i, 0, 11));
         }
         for (int i = 0; i < pigeons.size(); i++) {
             for (int j = i + 1; j < pigeons.size(); j++) {
@@ -164,10 +163,9 @@ public final class JavaUsage {
         ConstraintScope scope = ConstraintScope.empty();
         IntVar n = scope.intVar("n", 0, 100);
         RealVar r = scope.realVar("r");
-        scope.add(n.asRealExpr().times(Rational.parse("0.1")).plus(r).le(JavaNumbers.rational(new BigDecimal("1.25"))));
-        scope.add(r.ge(Rational.parse("0.5")));
-        // The same bounds as decimal literals and as an exact kt-math BigDecimal; both are redundant here.
+        scope.add(n.asRealExpr().times(0.1).plus(r).le(1.25));
         scope.add(r.ge(0.5));
+        // A redundant upper bound as an exact kt-math BigDecimal.
         scope.add(r.le(org.gciatto.kt.math.BigDecimal.of("1.25")));
         scope.maximize(n);
         try (BlockingSolver solver = BlockingSolver.of(backend)) {
@@ -210,16 +208,15 @@ public final class JavaUsage {
         IntVar x = scope.intVar("x", 0, 10);
         try (BlockingSolver solver = BlockingSolver.of(backend);
              BlockingSession session = solver.openSession(scope.buildModel())) {
-            Objective goal = new Objective.Maximize(x);
-            SolveResult best = session.optimize(goal);
+            SolveResult best = session.maximize(x);
             check(best.getStatus() == SolveStatus.OPTIMAL, "status " + best.getStatus());
             check(BigInteger.of(10).equals(best.getObjectiveValue()), "optimum " + best.getObjectiveValue());
             Checkpoint checkpoint = session.push();
             session.add(x.lt(4));
-            check(BigInteger.of(3).equals(session.optimize(goal).getObjectiveValue()), "framed optimum");
-            check(BigInteger.of(2).equals(session.optimize(goal, Collections.singletonList(x.le(2))).getObjectiveValue()), "assumed optimum");
+            check(BigInteger.of(3).equals(session.maximize(x).getObjectiveValue()), "framed optimum");
+            check(BigInteger.of(2).equals(session.maximize(x, Collections.singletonList(x.le(2))).getObjectiveValue()), "assumed optimum");
             session.popTo(checkpoint);
-            SolveResult async = session.optimizeAsync(goal).get(120, TimeUnit.SECONDS);
+            SolveResult async = session.optimizeAsync(new Objective.Maximize(x)).get(120, TimeUnit.SECONDS);
             check(BigInteger.of(10).equals(async.getObjectiveValue()), "async optimum " + async.getObjectiveValue());
             check(BigInteger.of(10).equals(session.maximize(x).getObjectiveValue()), "maximize shorthand");
             IntVar z = session.intVar("z", 2, 5);

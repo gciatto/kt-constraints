@@ -80,7 +80,8 @@ integer objectives in all three languages. Real objectives use `realObjectiveVal
 
 ## C
 
-The C facade uses exact rational strings for constants, real objectives and real variable values. The standalone
+The C facade accepts numeric constants with `realConstantOf(4.5)` and fractions with `rationalConstant(9, 2)`;
+real objectives and real variable values return as exact rational strings. The standalone
 `interop-c/src/nativeUsageTest/c/linear-program.c`
 program solves both examples through Native automatic defaults. These defaults may load external runtimes;
 see [Assignment from C](../tutorials/c-assignment.md) for compilation and runtime setup.

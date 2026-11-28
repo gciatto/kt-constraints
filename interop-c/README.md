@@ -8,8 +8,9 @@ other modules' klibs instead.
 - **Modelling:** `ModelBuilder` with `intVar(name, min, max)`, `boolVar(name)` and `realVar(name)`; `IntExpression` (`plus`, `minus`,
   `times`, `negate`, `eq`, `neq`, `lt`, `le`, `gt`, `ge`) and `BoolExpression` (`and_`, `or_`, `not_`, `implies`,
   `iff`); `constant(long)`, and `constantOf("…")` for exact integers of any size; `allDifferent` and `sum` over an
-  `IntExpressionList`; `RealExpression` with exact arithmetic and comparisons, `realConstant("4.5")` /
-  `realConstant("9/2")`, and `IntExpression.toReal()`; `minimize` / `maximize` and `minimizeReal` / `maximizeReal`;
+  `IntExpressionList`; `RealExpression` with exact arithmetic and comparisons, `realConstantOf(4.5)` /
+  `rationalConstant(9, 2)` (or `realConstant(text)` for parsing), and `IntExpression.toReal()`;
+  `minimize` / `maximize` and `minimizeReal` / `maximizeReal`;
   `build()` returns an immutable `Model`.
 - **Solving:** `solve(model, timeoutMillis)` blocks the calling thread and uses the solvers bundled for Kotlin/Native,
   including the pure-Kotlin exact solver and Z3 through its C API. Z3 is loaded at run time from

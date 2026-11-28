@@ -5,7 +5,7 @@ An ES module with generated TypeScript declarations (`kt-constraints-interop-js.
 on GitHub Packages as `@gciatto/kt-constraints-interop-js` (see [Installation](https://gciatto.github.io/kt-constraints/how-to/install/)).
 
 - **Modelling:** `new ModelBuilder()`, `intVar(name, min, max)` with `bigint` bounds, `boolVar(name)`, method-based
-  expressions (`x.plus(y).eq(constant(10n))`, `a.and(b)`, `p.implies(q)`), and `sum`, `allDifferent`, `element`,
+  expressions (`x.plus(y).eq(int(10))`, `a.and(b)`, `p.implies(q)`), and `sum`, `allDifferent`, `element`,
   `min`, `max`, `abs`, `atMost`, `atLeast`, `exactly`, `asIntExpression`, `count`, `among`, `globalCardinality`, `increasing`,
   `decreasing`, `lexLess`, `lexLessOrEqual`, `inverse`, `circuit`, `subCircuit`, `cumulative`, `disjunctive`,
   `regular` with `new Automaton(initial, accepting).transition(from, symbol, to)`, `binPacking`, `noOverlap2D`,
@@ -30,12 +30,12 @@ on GitHub Packages as `@gciatto/kt-constraints-interop-js` (see [Installation](h
   `Outcome.termination` are the Kotlin enum names as strings.
 
 ```ts
-import { ModelBuilder, allDifferent, constant, loadZ3 } from "@gciatto/kt-constraints-interop-js";
+import { ModelBuilder, allDifferent, int, loadZ3 } from "@gciatto/kt-constraints-interop-js";
 
 const builder = new ModelBuilder();
 const x = builder.intVar("x", 1n, 10n);
 const y = builder.intVar("y", 1n, 10n);
-builder.add(x.plus(y).eq(constant(10n))).add(allDifferent([x, y]));
+builder.add(x.plus(y).eq(int(10))).add(allDifferent([x, y]));
 const backend = await loadZ3();
 const solver = backend.createSolver();
 const outcome = await solver.solve(builder.build());
