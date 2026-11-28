@@ -166,6 +166,9 @@ public final class JavaUsage {
         RealVar r = scope.realVar("r");
         scope.add(n.asRealExpr().times(Rational.parse("0.1")).plus(r).le(JavaNumbers.rational(new BigDecimal("1.25"))));
         scope.add(r.ge(Rational.parse("0.5")));
+        // The same bounds as decimal literals and as an exact kt-math BigDecimal; both are redundant here.
+        scope.add(r.ge(0.5));
+        scope.add(r.le(org.gciatto.kt.math.BigDecimal.of("1.25")));
         scope.maximize(n);
         try (BlockingSolver solver = BlockingSolver.of(backend)) {
             SolveResult result = solver.solve(scope.buildModel());
@@ -221,6 +224,8 @@ public final class JavaUsage {
             check(BigInteger.of(10).equals(session.maximize(x).getObjectiveValue()), "maximize shorthand");
             IntVar z = session.intVar("z", 2, 5);
             IntVar w = session.intVar("w", 0L, 1L);
+            IntVar v = session.intVar("v", BigInteger.ZERO, BigInteger.TEN);
+            session.add(v.eq(w));
             session.add(z.le(x));
             session.add(w.eq(1));
             check(BigInteger.TWO.equals(session.minimize(x).getObjectiveValue()), "minimize over a session variable");

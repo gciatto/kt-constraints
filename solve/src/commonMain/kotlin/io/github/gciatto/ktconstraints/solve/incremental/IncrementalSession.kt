@@ -9,6 +9,7 @@ import io.github.gciatto.ktconstraints.core.real.RealExpr
 import io.github.gciatto.ktconstraints.model.Objective
 import io.github.gciatto.ktconstraints.solve.SolverDescriptor
 import io.github.gciatto.ktconstraints.solve.result.SolveResult
+import org.gciatto.kt.math.BigInteger
 
 /**
  * Single-consumer assertion store over a model's variables, with reversible frames and repeated checks.
@@ -42,6 +43,13 @@ interface IncrementalSession : AutoCloseable {
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = intVar(name, IntDomain.of(min, max))
+
+    /** Declares an integer variable over the inclusive interval [min]..[max] with arbitrary-precision bounds. */
+    fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = intVar(name, IntDomain.of(min, max))
 
     /** Asserts [constraint] in the current frame; foreign variables and unsupported nodes change nothing. */

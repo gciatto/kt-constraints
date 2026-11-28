@@ -184,6 +184,9 @@ fun incrementalContract(
                     val result = session.check()
                     result.status shouldBe CheckStatus.SATISFIABLE
                     (result.assignment?.valueOf(y)?.let { it > BigInteger.of(3) && it <= BigInteger.of(7) }) shouldBe true
+                    val w = session.intVar("w", BigInteger.of(5), BigInteger.of(5))
+                    session.add(IntEquality(y, w))
+                    session.check().assignment?.valueOf(y) shouldBe BigInteger.of(5)
                 }
             }
         }
