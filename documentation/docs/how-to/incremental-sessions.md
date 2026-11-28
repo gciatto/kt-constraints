@@ -5,7 +5,7 @@
 Choose a route with `INCREMENTAL_ASSERTIONS`; Z3 and the pure-Kotlin route support sessions on JVM, JS and Native.
 Kotlin's `IncrementalConstraintSolver.openSession(model)` opens a session over the model's
 variables and assertions. Java and TypeScript expose `solver.openSession(model)`.
-Session checks are satisfiability queries; to optimize, pass an objective to `optimize` (section 4).
+Use `session.check()` for satisfaction and `session.minimize(expr)` or `session.maximize(expr)` for optimization (section 4).
 
 ## 2. Add a reversible frame and check it
 
@@ -37,7 +37,7 @@ suspending function. The shown imports also cover later Kotlin helpers on this p
     ```
 
 The Kotlin version uses `Z3Backend` and standard `check`; Java's `check` helper throws on
-a wrong result. TypeScript imports `ModelBuilder`, `constant` and `loadZ3` from the
+a wrong result. TypeScript imports `ModelBuilder`, `int` and `loadZ3` from the
 [installed package](install.md), and runs the snippet inside a created solver's lifetime.
 Close the outer solver and loaded JS backend as well as the session.
 
@@ -50,7 +50,7 @@ minimal subset. Keep their expression objects if you need to map the core to app
 
 A checkpoint belongs to one session. Restoring it invalidates that checkpoint and all
 newer ones. Do not reuse stale checkpoints or transfer them to another session.
-Variables introduced with `declare` in a frame are forgotten when that frame is popped.
+Variables introduced with `session.intVar(name, min, max)` in a frame are forgotten when that frame is popped.
 Await each check before starting another operation on the same session.
 
 Set per-check `timeoutMillis` and use [cancellation](limits-and-cancellation.md) for
@@ -62,7 +62,7 @@ native domain propagation. See [solving modes](../explanation/solving-modes.md).
 
 Routes with `INCREMENTAL_OPTIMIZATION` (the pure-Kotlin route and Z3) optimize the active assertions on demand:
 `session.minimize(expression, assumptions, timeoutMillis)` and `session.maximize(...)` for integer or real
-expressions in Kotlin and Java, or `session.optimize(objective, ...)` with an `Objective`; `minimize`, `maximize`,
+expressions in Kotlin and Java; `minimize`, `maximize`,
 `minimizeReal` and `maximizeReal` in TypeScript. `session.check(...)` is the satisfaction counterpart, and
 `session.intVar(name, min, max)` declares a fresh integer variable in the current frame. The objective and the assumptions hold for that call only, so the
 same session can be edited, checked and optimized again. The result is a `SolveResult` (TypeScript: `Outcome`) with

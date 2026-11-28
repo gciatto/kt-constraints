@@ -38,8 +38,8 @@ builder changes.
   The [optimization guide](optimize.md) shows Java factories and a `CompletionStage`.
 - **Kotlin without coroutines:** on the JVM and Native, `backend.withBlockingSolver { ... }` from `:solve-blocking`
   returns results on the calling thread. See [blocking calls](../reference/solver-api.md#blocking-calls).
-- **TypeScript:** use `ModelBuilder`, `bigint` constants and methods such as
-  `x.plus(y).eq(constant(3n))`. Builder methods such as `add` return the builder for chaining.
+- **TypeScript:** use `ModelBuilder`, `bigint` variable bounds, and methods such as
+  `x.plus(y).eq(int(3))`. Builder methods such as `add` return the builder for chaining.
   See [optimization](optimize.md) for a tested example.
 - **C:** use generated handles through `libktconstraints_symbols()`. Build with `ModelBuilder`,
   call the blocking `solve`, and read exact decimal strings. Dispose every owned object handle

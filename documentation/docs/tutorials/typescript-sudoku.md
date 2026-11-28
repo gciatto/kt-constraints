@@ -35,7 +35,7 @@ local package name; GitHub Packages publishes the scoped name.
 
 The zeroes in `clues` mark empty cells. `ModelBuilder.intVar` takes `bigint` bounds, and
 `allDifferent` constrains each row, column and box. Each nonzero clue adds symbolic equality
-with an exact `bigint` constant.
+with an exact integer constant created by `int(clues[r][c])`.
 
 The exported example includes checks of all groups and clues. Its `finally` block releases both
 the solver and the loaded backend, including when solving or validation fails.

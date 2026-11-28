@@ -104,10 +104,10 @@ static void real_edge_cases(void) {
     check("zero denominator gives a null handle", KC.realConstant("1/0").pinned == NULL);
     check("empty real constant gives a null handle", KC.realConstant("").pinned == NULL);
 
-    RealExpression zero = KC.realConstant("0");
-    RealExpression half = KC.realConstant("1/2");
-    RealExpression three = KC.realConstant("3");
-    RealExpression negative = KC.realConstant("-3");
+    RealExpression zero = KC.realConstantOf(0);
+    RealExpression half = KC.rationalConstant(1, 2);
+    RealExpression three = KC.realConstantOf(3);
+    RealExpression negative = KC.realConstantOf(-3);
     RealExpression fraction = KC.realConstant("9/2");
     RealExpression decimal = KC.realConstant("4.5");
     RealExpression sum = KC.RealExpression.plus(x, three);

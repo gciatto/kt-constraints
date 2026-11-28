@@ -32,6 +32,7 @@ suspending function. The shown imports also cover later Kotlin helpers on this p
     --8<-- "interop-js/src/test/typescript/examples/howto-real.mts:real"
     ```
 
+The Kotlin and TypeScript examples use numeric literals; the Java example converts `java.math.BigDecimal` input.
 Java's `check` helper throws on failure.
 TypeScript imports `ModelBuilder`, `real` and `loadZ3` from the
 [installed package](install.md), and runs the snippet inside a solver lifetime with both

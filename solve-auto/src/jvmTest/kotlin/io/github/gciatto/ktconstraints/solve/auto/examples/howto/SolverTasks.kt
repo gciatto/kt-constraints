@@ -10,7 +10,6 @@ import io.github.gciatto.ktconstraints.core.bitvector.operation.BitVecBinary
 import io.github.gciatto.ktconstraints.core.bitvector.operation.BitVecComparison
 import io.github.gciatto.ktconstraints.core.bitvector.operation.BitVecOperator
 import io.github.gciatto.ktconstraints.core.bitvector.operation.BitVecRelation
-import io.github.gciatto.ktconstraints.core.domain.IntDomain
 import io.github.gciatto.ktconstraints.model.ConstraintModel
 import io.github.gciatto.ktconstraints.model.ConstraintScope
 import io.github.gciatto.ktconstraints.solve.SolveOptions
@@ -141,8 +140,8 @@ internal suspend fun reoptimize(): Reoptimized =
 /** Propagates in a Choco store, then restores it through a mark and a fork. */
 internal suspend fun restoreStoreDomains(): StoreSteps =
     ChocoStore().use { store ->
-        val x = store.intVar("x", IntDomain.of(0..3))
-        val y = store.intVar("y", IntDomain.of(0..3))
+        val x = store.intVar("x", 0, 3)
+        val y = store.intVar("y", 0, 3)
         store.constrain(x + y eq 3)
         val mark = store.mark()
         store.constrain(x eq 1)
@@ -164,7 +163,7 @@ internal suspend fun restoreStoreDomains(): StoreSteps =
 /** Posts a constraint without time to decide it, then rolls it back. */
 internal suspend fun undoUnknownPost(): Propagation =
     SatisfiabilityStore.of(Z3Backend().createSolver()).use { store ->
-        val x = store.intVar("x", IntDomain.of(0..1))
+        val x = store.intVar("x", 0, 1)
         val mark = store.mark()
         val post = store.constrain(x eq 1, timeoutMillis = 0)
         check(store.entails(x eq 1).value == Entailment.ENTAILED) { "An undecided post still constrains the store" }
@@ -183,7 +182,7 @@ internal suspend fun undoUnknownPost(): Propagation =
 internal suspend fun readExactRational(): Rational? =
     ConstraintScope.empty {
         val r = realVar("r")
-        add(r eq Rational.parse("0.1"))
+        add(r eq 0.1)
         val model = buildModel()
         val result = Z3Backend().withSolver { solver -> solver.solve(model) }
         checkNotNull(result.assignment).valueOf(r)

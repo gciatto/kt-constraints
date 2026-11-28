@@ -36,7 +36,7 @@ suspending function. The shown imports also cover later Kotlin helpers on this p
 
 Kotlin imports `eq` and `plus` from the DSL, and `AutoBackend` from `io.github.gciatto.ktconstraints.solve.auto`.
 Java's `check` helper throws `AssertionError` on failure.
-TypeScript imports `ModelBuilder`, `constant` and `loadZ3` from the
+TypeScript imports `ModelBuilder`, `int` and `loadZ3` from the
 [installed package](install.md); its snippet runs inside a created solver's lifetime,
 with solver and backend closed in `finally`.
 

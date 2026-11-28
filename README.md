@@ -144,15 +144,15 @@ Z3Backend().createSolver().use { solver ->
         val checkpoint = session.push()
         session.add(x eq 3)
         val check = session.check(assumptions = listOf(flag)) // SATISFIABLE, UNSATISFIABLE (+ unsatCore) or UNKNOWN
-        val optimum = session.optimize(Objective.Maximize(x)) // objective and assumptions apply to this call only
+        val optimum = session.maximize(x) // objective and assumptions apply to this call only
         session.popTo(checkpoint)
     }
 }
 
 // 3. Constraint stores, for logic engines: post constraints, propagate, ask about entailment, undo, fork.
 ChocoStore().use { store ->
-    val a = store.intVar("a", IntDomain.of(1..5))
-    val b = store.intVar("b", IntDomain.of(1..5))
+    val a = store.intVar("a", 1, 5)
+    val b = store.intVar("b", 1, 5)
     store.constrain(a lt b)
     val mark = store.mark()
     store.constrain(b le 2)
@@ -191,12 +191,12 @@ TypeScript gets an ES module with generated declarations, `bigint` integers, `Pr
 and `for await` over solutions (`:interop-js`):
 
 ```ts
-import { ModelBuilder, allDifferent, constant, loadZ3 } from "@gciatto/kt-constraints-interop-js";
+import { ModelBuilder, allDifferent, int, loadZ3 } from "@gciatto/kt-constraints-interop-js";
 
 const builder = new ModelBuilder();
 const x = builder.intVar("x", 1n, 10n);
 const y = builder.intVar("y", 1n, 10n);
-builder.add(x.plus(y).eq(constant(10n))).add(allDifferent([x, y]));
+builder.add(x.plus(y).eq(int(10))).add(allDifferent([x, y]));
 const backend = await loadZ3();                       // Z3 as WebAssembly, in Node or the browser
 const outcome = await backend.createSolver().solve(builder.build());
 console.log(outcome.status, outcome.solution?.intValueOf(x));

@@ -1,6 +1,6 @@
 // --8<-- [start:program]
 // --8<-- [start:imports]
-import { ModelBuilder, allDifferent, constant, loadZ3 } from "kt-constraints-interop-js";
+import { ModelBuilder, allDifferent, int, loadZ3 } from "kt-constraints-interop-js";
 // --8<-- [end:imports]
 
 export const sudoku = {
@@ -20,7 +20,7 @@ export const sudoku = {
             builder.add(allDifferent(cells.map(row => row[r])));
             for (let c = 0; c < 4; c++) {
                 if (clues[r][c] !== 0) {
-                    builder.add(cells[r][c].eq(constant(BigInt(clues[r][c]))));
+                    builder.add(cells[r][c].eq(int(clues[r][c])));
                 }
             }
         }
