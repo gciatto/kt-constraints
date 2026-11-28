@@ -1,3 +1,14 @@
+## [4.1.0](https://github.com/gciatto/kt-constraints/compare/4.0.0...4.1.0) (2026-11-28)
+
+### Features
+
+* **core:** accept BigInteger and BigDecimal wherever machine numbers are accepted ([fa6af69](https://github.com/gciatto/kt-constraints/commit/fa6af69373eae3f839d3d53726c24bc4da7362a4))
+* **core:** accept numeric literals and mixed int/real arithmetic everywhere ([e2d340b](https://github.com/gciatto/kt-constraints/commit/e2d340be5ee2e778e2b765bae93bdb0dd731a6c2))
+
+### Documentation
+
+* use the simpler literal, mixed-arithmetic and session idioms in examples ([95439cc](https://github.com/gciatto/kt-constraints/commit/95439cc1317d161ad01fa7034a3dc7a85a2fac18))
+
 ## [4.0.0](https://github.com/gciatto/kt-constraints/compare/3.1.0...4.0.0) (2026-11-27)
 
 ### ⚠ BREAKING CHANGES
