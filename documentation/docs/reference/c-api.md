@@ -20,6 +20,8 @@ Kotlin object references have generated handle types such as `libktconstraints_k
 | `constant(value)` | Exact constant from Kotlin `Long` (generated `libktconstraints_KLong`) |
 | `constantOf(decimal)` | Arbitrary-precision decimal integer constant; nullable handle on invalid text |
 | `realConstant(decimal)` | Exact rational constant parsed from integer, fraction or decimal text (e.g. `"-3"`, `"9/2"`, `"4.5"`); nullable handle on invalid text |
+| `realConstantOf(value)` | Exact real constant from a `double`, read as the decimal it is written as (`4.5` is `9/2`, `0.1` is `1/10`); nullable handle for NaN or infinities |
+| `rationalConstant(numerator, denominator)` | Exact real constant from two Kotlin `Long`s; nullable handle for a zero denominator |
 | `allDifferent(list)` | Boolean pairwise distinctness constraint |
 | `sum(list)` | Exact integer sum; empty sum is zero |
 | `Model` | Immutable snapshot; `get_variableCount`, `get_constraintCount` |

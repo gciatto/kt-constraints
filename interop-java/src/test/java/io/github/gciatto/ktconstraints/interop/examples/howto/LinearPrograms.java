@@ -21,7 +21,7 @@ public final class LinearPrograms {
         scope.add(x.ge(0));
         RealVar y = scope.realVar("y");
         scope.add(y.ge(0));
-        scope.add(x.plus(y).le(Rational.parse("4.5")));
+        scope.add(x.plus(y).le(4.5)); // exactly 9/2
         scope.add(x.plus(y.times(3)).le(6));
         scope.maximize(x.times(3).plus(y.times(2)));
         try (KotlinBackend backend = new KotlinBackend();
@@ -43,15 +43,15 @@ public final class LinearPrograms {
         IntVar x = scope.intVar("x", 0, 10);
         RealVar y = scope.realVar("y");
         scope.add(y.ge(0));
-        scope.add(x.asRealExpr().plus(y).le(Rational.parse("4.5")));
-        scope.add(x.asRealExpr().plus(y.times(3)).le(6));
-        scope.maximize(x.asRealExpr().times(3).plus(y.times(2)));
+        scope.add(x.plus(y).le(4.5));
+        scope.add(x.plus(y.times(3)).le(6));
+        scope.maximize(x.times(3).plus(y.times(2)));
         try (KotlinBackend backend = new KotlinBackend();
              BlockingSolver solver = BlockingSolver.of(backend)) {
             SolveResult result = solver.solve(scope.buildModel());
             check(result.getStatus() == SolveStatus.OPTIMAL, "optimality");
             check(Rational.of(13).equals(result.getRealObjectiveValue()), "objective = 13");
-            check(Rational.parse("1/2").equals(result.getAssignment().valueOf(y)), "y = 1/2");
+            check(Rational.of(1, 2).equals(result.getAssignment().valueOf(y)), "y = 1/2");
             check(Integer.valueOf(4).equals(result.getAssignment().intValueOf(x)), "x = 4");
             check(result.getRealObjectiveValue().equals(result.getRealBestBound()), "exact bound");
             scope.maximize(x);

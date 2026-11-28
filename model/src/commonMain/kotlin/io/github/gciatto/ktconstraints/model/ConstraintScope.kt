@@ -50,6 +50,13 @@ class ConstraintScope private constructor() {
         max: Long,
     ): IntVar = intVar(name, IntDomain.of(min, max))
 
+    /** Declares an integer variable over the inclusive interval [min]..[max]; usable from Java. */
+    fun intVar(
+        name: String,
+        min: Int,
+        max: Int,
+    ): IntVar = intVar(name, IntDomain.of(min, max))
+
     /**
      * Adopts [variable], created by another scope, keeping its identity: expressions over it become valid here.
      * Variable identities are unique across scopes; a variable already here, or another one with its name, is rejected.

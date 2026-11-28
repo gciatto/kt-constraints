@@ -20,6 +20,15 @@ fun constantOf(decimal: String): IntExpression? = runCatching { IntExpression(In
 /** Exact rational constant from integer, fraction or decimal text; null if [decimal] is invalid. */
 fun realConstant(decimal: String): RealExpression? = runCatching { RealExpression(RealLiteral(Rational.parse(decimal))) }.getOrNull()
 
+/** Exact real constant: the decimal number [value] is written as (`0.1` is `1/10`); null for NaN or infinities. */
+fun realConstantOf(value: Double): RealExpression? = runCatching { RealExpression(RealLiteral(Rational.of(value))) }.getOrNull()
+
+/** Exact real constant [numerator] / [denominator]; null for a zero denominator. */
+fun rationalConstant(
+    numerator: Long,
+    denominator: Long,
+): RealExpression? = runCatching { RealExpression(RealLiteral(Rational.of(numerator, denominator))) }.getOrNull()
+
 /** Requires all [operands] to take pairwise different values. */
 fun allDifferent(operands: IntExpressionList): BoolExpression = BoolExpression(dslAllDifferent(*operands.items.toTypedArray()))
 

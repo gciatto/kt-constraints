@@ -1,6 +1,7 @@
 package io.github.gciatto.ktconstraints.core
 
 import io.github.gciatto.ktconstraints.core.bool.BoolVar
+import io.github.gciatto.ktconstraints.core.domain.IntDomain
 import io.github.gciatto.ktconstraints.core.evaluation.GroundEvaluator
 import io.github.gciatto.ktconstraints.core.evaluation.Valuation
 import io.github.gciatto.ktconstraints.core.integer.IntLiteral
@@ -31,6 +32,34 @@ class RealExprSpec :
             RealScale(Rational.of(2), x).children shouldBe listOf(x)
             RealLessThan(x, RealLiteral(Rational.ONE)).sort shouldBe Sort.Bool
             RealSum(x, x).variables shouldBe setOf(x)
+        }
+
+        test("real/integer-and-real-expressions-mix-through-their-real-value") {
+            val factory = VariableFactory.empty()
+            val x = factory.intVar("x", IntDomain.of(0, 10))
+            val y = factory.realVar("y")
+            x + y shouldBe RealSum(IntToReal(x), y)
+            y + x shouldBe RealSum(y, IntToReal(x))
+            x - y shouldBe RealDifference(IntToReal(x), y)
+            y - x shouldBe RealDifference(y, IntToReal(x))
+            (x le y) shouldBe RealLessOrEqual(IntToReal(x), y)
+            (y ge x) shouldBe RealLessOrEqual(IntToReal(x), y)
+            (x lt y) shouldBe RealLessThan(IntToReal(x), y)
+            (y gt x) shouldBe RealLessThan(IntToReal(x), y)
+            (x eq y) shouldBe RealEquality(IntToReal(x), y)
+            (y eq x) shouldBe RealEquality(y, IntToReal(x))
+        }
+
+        test("real/double-and-float-literals-are-the-decimals-written") {
+            val y = VariableFactory.empty().realVar("y")
+            (y le 4.5) shouldBe RealLessOrEqual(y, RealLiteral(Rational.of(9, 2)))
+            (y ge 0.1f) shouldBe RealLessOrEqual(RealLiteral(Rational.of(1, 10)), y)
+            y * 0.5 shouldBe RealScale(Rational.of(1, 2), y)
+            y * 1.5f shouldBe RealScale(Rational.of(3, 2), y)
+            y + 0.1 shouldBe RealSum(y, RealLiteral(Rational.of(1, 10)))
+            y - 0.25f shouldBe RealDifference(y, RealLiteral(Rational.of(1, 4)))
+            (y eq 2.0) shouldBe RealEquality(y, RealLiteral(Rational.of(2)))
+            shouldThrow<IllegalArgumentException> { y le Double.NaN }
         }
 
         test("real/ground-evaluation-is-exact") {

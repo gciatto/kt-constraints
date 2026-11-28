@@ -16,9 +16,9 @@ internal suspend fun solveMixedIntegerProgram(): SolveResult =
         val x = intVar("x", 0..10)
         val y = realVar("y")
         add(y ge 0)
-        add((x.asRealExpr() + y) le Rational.parse("4.5"))
-        add((x.asRealExpr() + y * 3) le 6)
-        maximize(x.asRealExpr() * 3 + y * 2)
+        add((x + y) le 4.5) // exactly 9/2: decimal literals are read as written
+        add((x + y * 3) le 6)
+        maximize(x * 3 + y * 2)
         val model = buildModel()
         KotlinBackend().withSolver { solver ->
             solver.solve(model).also { result ->
@@ -42,7 +42,7 @@ internal suspend fun solveLinearProgram(): SolveResult =
         val y = realVar("y")
         add(x ge 0)
         add(y ge 0)
-        add((x + y) le Rational.parse("4.5"))
+        add((x + y) le 4.5)
         add((x + y * 3) le 6)
         maximize(x * 3 + y * 2)
         val model = buildModel()

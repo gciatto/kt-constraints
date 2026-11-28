@@ -17,11 +17,13 @@ on GitHub Packages as `@gciatto/kt-constraints-interop-js` (see [Installation](h
     cancels the search and rejects the promise;
   - `solutions(model, timeoutMillis?, solutionLimit?)` is an `AsyncIterable` of events, each carrying a `solution` or,
     last, the completion `outcome`; leaving `for await` early closes the search.
-- **Reals** are exact: `builder.realVar(name)`, constants `real("0.1")` or `real("1/3")`, `asRealExpression(intExpression)`,
-  `scale("0.5")` for constant factors, and `solution.realValueOf(r)` returning exact `p/q` text.
+- **Constants** say their sort, since numbers cannot tell integers from reals: `int(3)`, `real(0.1)` (exactly
+  `1/10`), `real("1/3")`, `rational(1, 3)`, or `constant(...)`, which picks integer or real from the value.
+- **Reals** are exact: `builder.realVar(name)`, `intExpression.toReal()` or `asRealExpression(intExpression)`,
+  `scale(0.5)` for constant factors, and `solution.realValueOf(r)` returning exact `p/q` text.
 - **Sessions:** `solver.openSession(model)` (routes with `INCREMENTAL_ASSERTIONS` in `backend.capabilities`) offers
-  `add`, `push`/`popTo` checkpoints and `check(assumptions?, timeoutMillis?, signal?)`, whose `unsatCore` contains
-  the caller's own assumption objects.
+  `intVar`, `add`, `push`/`popTo` checkpoints and `check(assumptions?, timeoutMillis?, signal?)`, whose `unsatCore`
+  contains the caller's own assumption objects, plus `minimize`/`maximize` on routes with incremental optimization.
 - **MiniZinc:** `loadMiniZincNode(executable?)` drives an installed CLI with Gecode; `loadMiniZincBrowser(workerURL,
   wasmURL, dataURL)` runs Chuffed from MiniZinc's browser Wasm assets (absolute URLs). One MiniZinc backend at a time.
 - **Integers** are `bigint` both ways, so no value is rounded through `number`. `Outcome.status` and

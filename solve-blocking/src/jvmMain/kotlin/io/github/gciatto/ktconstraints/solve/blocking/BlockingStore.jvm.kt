@@ -50,6 +50,12 @@ actual class BlockingStore private constructor(
         max: Long,
     ): IntVar = store.intVar(name, IntDomain.of(min, max))
 
+    actual fun intVar(
+        name: String,
+        min: Int,
+        max: Int,
+    ): IntVar = store.intVar(name, IntDomain.of(min, max))
+
     actual fun realVar(name: String): RealVar = store.realVar(name)
 
     @JvmOverloads

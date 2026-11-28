@@ -3,8 +3,11 @@
 ## Preserve decimal input exactly
 
 Use `Rational.parse` for decimal or fraction text, `JavaNumbers.rational(BigDecimal)` from
-Java, and `real("...")` from TypeScript. Avoid converting through `Double`, `double` or
-JavaScript `number`. Select a route supporting exact real arithmetic, such as Z3.
+Java, and `real("...")` or `rational(p, q)` from TypeScript. Number literals are exact too: Kotlin and Java
+`Double` and `Float` arguments, `Rational.of(0.1)`, C `realConstantOf(0.1)` and TypeScript `real(0.1)` denote the
+decimal they are written as, here exactly `1/10`, not the nearest binary fraction. Computed doubles carry their
+rounding error into that decimal, so pass text or fractions for values that are not literals. Select a route
+supporting exact real arithmetic, such as Z3.
 
 The Kotlin examples are complete helper functions. Call a `suspend` helper from a coroutine or another
 suspending function. The shown imports also cover later Kotlin helpers on this page.
@@ -34,8 +37,9 @@ TypeScript imports `ModelBuilder`, `real` and `loadZ3` from the
 [installed package](install.md), and runs the snippet inside a solver lifetime with both
 solver and backend closed in `finally`. TypeScript real values return as exact rational text.
 
-For mixed integer/real arithmetic, explicitly embed an integer expression using Kotlin
-`asRealExpr()`, Java `n.asRealExpr()` or TypeScript `asRealExpression(...)`. Multiply real
+Kotlin and Java mix integer and real expressions directly: `x + y` and `x.plus(y)` read the integer
+expression `x` as a real when `y` is real, the same as `x.asRealExpr() + y`. C (`toReal`) and TypeScript
+(`toReal()` or `asRealExpression(...)`) convert explicitly, because JavaScript numbers cannot tell integers from reals. Multiply real
 expressions by rational constants; products of real variables are not offered by the
 linear real API. Real variables are unbounded; add inequalities when you need bounds.
 Objectives may be integer or real expressions; see [solve LP and MILP models](linear-programs.md).

@@ -64,6 +64,8 @@ kotlin.targets
                     tasks.register<Exec>("compileNativeUsageTest$program") {
                         dependsOn(library.linkTaskProvider)
                         inputs.file(source)
+                        // The header's struct layout changes with the API: relink whenever the library does.
+                        inputs.files(library.linkTaskProvider)
                         outputs.file(executable)
                         doFirst {
                             val dir = library.outputDirectory.absolutePath

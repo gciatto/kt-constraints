@@ -61,8 +61,10 @@ native domain propagation. See [solving modes](../explanation/solving-modes.md).
 ## 4. Re-optimize as the session changes
 
 Routes with `INCREMENTAL_OPTIMIZATION` (the pure-Kotlin route and Z3) optimize the active assertions on demand:
-`session.optimize(objective, assumptions, timeoutMillis)` in Kotlin and Java, and `minimize`, `maximize`,
-`minimizeReal` and `maximizeReal` in TypeScript. The objective and the assumptions hold for that call only, so the
+`session.minimize(expression, assumptions, timeoutMillis)` and `session.maximize(...)` for integer or real
+expressions in Kotlin and Java, or `session.optimize(objective, ...)` with an `Objective`; `minimize`, `maximize`,
+`minimizeReal` and `maximizeReal` in TypeScript. `session.check(...)` is the satisfaction counterpart, and
+`session.intVar(name, min, max)` declares a fresh integer variable in the current frame. The objective and the assumptions hold for that call only, so the
 same session can be edited, checked and optimized again. The result is a `SolveResult` (TypeScript: `Outcome`) with
 the meaning of a batch solve: `OPTIMAL` with the optimum, `FEASIBLE` with an incumbent and any available bound proven so far
 when a limit stops it, `INFEASIBLE`, `UNBOUNDED` or `UNKNOWN`.

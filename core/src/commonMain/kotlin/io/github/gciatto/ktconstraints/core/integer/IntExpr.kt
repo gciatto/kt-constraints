@@ -30,6 +30,9 @@ interface IntExpr : Expr {
     /** Creates a symbolic integer sum with an exact literal. */
     operator fun plus(value: BigInteger): IntExpr = plus(IntLiteral(value))
 
+    /** Creates an exact real sum with a real expression, reading this integer expression as a real. */
+    operator fun plus(other: RealExpr): RealExpr = asRealExpr().plus(other)
+
     /** Creates a symbolic integer difference. */
     operator fun minus(other: IntExpr): IntExpr = IntDifference(this, other)
 
@@ -41,6 +44,9 @@ interface IntExpr : Expr {
 
     /** Creates a symbolic integer difference with an exact literal. */
     operator fun minus(value: BigInteger): IntExpr = minus(IntLiteral(value))
+
+    /** Creates an exact real difference with a real expression, reading this integer expression as a real. */
+    operator fun minus(other: RealExpr): RealExpr = asRealExpr().minus(other)
 
     /** Creates a symbolic integer product. */
     operator fun times(other: IntExpr): IntExpr = IntProduct(this, other)
@@ -66,6 +72,9 @@ interface IntExpr : Expr {
     /** Creates a symbolic integer equality with an exact literal. */
     infix fun eq(value: BigInteger): BoolExpr = eq(IntLiteral(value))
 
+    /** Creates an exact real equality with a real expression, reading this integer expression as a real. */
+    infix fun eq(other: RealExpr): BoolExpr = asRealExpr().eq(other)
+
     /** Creates a symbolic integer inequality. */
     infix fun neq(other: IntExpr): BoolExpr = BoolNot(IntEquality(this, other))
 
@@ -77,6 +86,9 @@ interface IntExpr : Expr {
 
     /** Creates a symbolic integer inequality with an exact literal. */
     infix fun neq(value: BigInteger): BoolExpr = neq(IntLiteral(value))
+
+    /** Creates an exact real disequality with a real expression, reading this integer expression as a real. */
+    infix fun neq(other: RealExpr): BoolExpr = asRealExpr().neq(other)
 
     /** Creates a symbolic integer strict ordering. */
     infix fun lt(other: IntExpr): BoolExpr = IntLessThan(this, other)
@@ -90,6 +102,9 @@ interface IntExpr : Expr {
     /** Creates a symbolic integer strict ordering with an exact literal. */
     infix fun lt(value: BigInteger): BoolExpr = lt(IntLiteral(value))
 
+    /** Creates an exact real strict ordering with a real expression, reading this integer expression as a real. */
+    infix fun lt(other: RealExpr): BoolExpr = asRealExpr().lt(other)
+
     /** Creates a symbolic integer non-strict ordering. */
     infix fun le(other: IntExpr): BoolExpr = IntLessOrEqual(this, other)
 
@@ -101,6 +116,9 @@ interface IntExpr : Expr {
 
     /** Creates a symbolic integer non-strict ordering with an exact literal. */
     infix fun le(value: BigInteger): BoolExpr = le(IntLiteral(value))
+
+    /** Creates an exact real non-strict ordering with a real expression, reading this integer expression as a real. */
+    infix fun le(other: RealExpr): BoolExpr = asRealExpr().le(other)
 
     /** Creates a symbolic integer strict reverse ordering. */
     infix fun gt(other: IntExpr): BoolExpr = IntLessThan(other, this)
@@ -114,6 +132,9 @@ interface IntExpr : Expr {
     /** Creates a symbolic integer strict reverse ordering with an exact literal. */
     infix fun gt(value: BigInteger): BoolExpr = gt(IntLiteral(value))
 
+    /** Creates an exact real strict reverse ordering with a real expression, reading this integer expression as a real. */
+    infix fun gt(other: RealExpr): BoolExpr = asRealExpr().gt(other)
+
     /** Creates a symbolic integer non-strict reverse ordering. */
     infix fun ge(other: IntExpr): BoolExpr = IntLessOrEqual(other, this)
 
@@ -125,6 +146,9 @@ interface IntExpr : Expr {
 
     /** Creates a symbolic integer non-strict reverse ordering with an exact literal. */
     infix fun ge(value: BigInteger): BoolExpr = ge(IntLiteral(value))
+
+    /** Creates an exact real non-strict reverse ordering with a real expression, reading this integer expression as a real. */
+    infix fun ge(other: RealExpr): BoolExpr = asRealExpr().ge(other)
 
     /** Creates an exact symbolic additive inverse. */
     operator fun unaryMinus(): IntExpr = IntNegation(this)
