@@ -6,6 +6,7 @@ import io.github.gciatto.ktconstraints.core.domain.IntDomain
 import io.github.gciatto.ktconstraints.core.integer.IntVar
 import io.github.gciatto.ktconstraints.core.real.RealVar
 import io.github.gciatto.ktconstraints.solve.SolverDescriptor
+import org.gciatto.kt.math.BigInteger
 
 /**
  * Solver-neutral logical store an external logic engine owns: variables are declared at any time, constraints are
@@ -40,6 +41,13 @@ interface ConstraintStore : AutoCloseable {
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = intVar(name, IntDomain.of(min, max))
+
+    /** Declares an integer variable over the inclusive interval [min]..[max] with arbitrary-precision bounds. */
+    fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = intVar(name, IntDomain.of(min, max))
 
     /** Declares an exact real variable; stores without exact reals reject it. */

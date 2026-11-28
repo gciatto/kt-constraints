@@ -11,6 +11,7 @@ import io.github.gciatto.ktconstraints.solve.incremental.CheckResult
 import io.github.gciatto.ktconstraints.solve.incremental.Checkpoint
 import io.github.gciatto.ktconstraints.solve.incremental.IncrementalSession
 import io.github.gciatto.ktconstraints.solve.result.SolveResult
+import org.gciatto.kt.math.BigInteger
 import kotlin.jvm.JvmOverloads
 
 /**
@@ -40,6 +41,13 @@ expect class BlockingSession : AutoCloseable {
         name: String,
         min: Int,
         max: Int,
+    ): IntVar
+
+    /** Declares an integer variable over the inclusive interval [min]..[max] with arbitrary-precision bounds. */
+    fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar
 
     /** Minimizes [objective] on the calling thread, for this call only, like [optimize]. */

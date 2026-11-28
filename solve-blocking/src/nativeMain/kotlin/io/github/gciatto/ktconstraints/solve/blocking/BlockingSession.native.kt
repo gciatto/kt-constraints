@@ -12,6 +12,7 @@ import io.github.gciatto.ktconstraints.solve.incremental.Checkpoint
 import io.github.gciatto.ktconstraints.solve.incremental.IncrementalSession
 import io.github.gciatto.ktconstraints.solve.result.SolveResult
 import kotlinx.coroutines.runBlocking
+import org.gciatto.kt.math.BigInteger
 
 /**
  * Blocking view of one [IncrementalSession], opened by [BlockingSolver.openSession]. Checks are satisfiability
@@ -37,6 +38,12 @@ actual class BlockingSession internal constructor(
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = session.intVar(name, min, max)
+
+    actual fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = session.intVar(name, min, max)
 
     actual fun minimize(

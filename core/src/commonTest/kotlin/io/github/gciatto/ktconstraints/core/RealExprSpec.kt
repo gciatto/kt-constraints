@@ -19,6 +19,7 @@ import io.github.gciatto.ktconstraints.core.real.relation.RealLessThan
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import org.gciatto.kt.math.BigDecimal
 import org.gciatto.kt.math.BigInteger
 
 /** Linear real expressions are typed, ground-evaluated exactly, and bound through valuations. */
@@ -60,6 +61,15 @@ class RealExprSpec :
             y - 0.25f shouldBe RealDifference(y, RealLiteral(Rational.of(1, 4)))
             (y eq 2.0) shouldBe RealEquality(y, RealLiteral(Rational.of(2)))
             shouldThrow<IllegalArgumentException> { y le Double.NaN }
+        }
+
+        test("real/big-integer-and-big-decimal-constants-are-exact") {
+            val y = VariableFactory.empty().realVar("y")
+            val huge = BigInteger.of("100000000000000000000")
+            (y le huge) shouldBe RealLessOrEqual(y, RealLiteral(Rational.of(huge)))
+            y * BigDecimal.of("0.5") shouldBe RealScale(Rational.of(1, 2), y)
+            y + BigDecimal.of("0.1") shouldBe RealSum(y, RealLiteral(Rational.of(1, 10)))
+            (y gt BigDecimal.of("2.25")) shouldBe RealLessThan(RealLiteral(Rational.of(9, 4)), y)
         }
 
         test("real/ground-evaluation-is-exact") {

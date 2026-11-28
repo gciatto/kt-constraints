@@ -15,6 +15,7 @@ import io.github.gciatto.ktconstraints.core.integer.IntExpr
 import io.github.gciatto.ktconstraints.core.integer.IntVar
 import io.github.gciatto.ktconstraints.core.real.RealExpr
 import io.github.gciatto.ktconstraints.core.real.RealVar
+import org.gciatto.kt.math.BigInteger
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
 
@@ -55,6 +56,13 @@ class ConstraintScope private constructor() {
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = intVar(name, IntDomain.of(min, max))
+
+    /** Declares an integer variable over the inclusive interval [min]..[max] with arbitrary-precision bounds. */
+    fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = intVar(name, IntDomain.of(min, max))
 
     /**

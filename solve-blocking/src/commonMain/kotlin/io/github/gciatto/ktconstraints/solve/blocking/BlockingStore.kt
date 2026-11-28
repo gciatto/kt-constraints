@@ -12,6 +12,7 @@ import io.github.gciatto.ktconstraints.solve.store.EntailmentResult
 import io.github.gciatto.ktconstraints.solve.store.Propagation
 import io.github.gciatto.ktconstraints.solve.store.Residual
 import io.github.gciatto.ktconstraints.solve.store.StoreMark
+import org.gciatto.kt.math.BigInteger
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
 
@@ -49,6 +50,13 @@ expect class BlockingStore : AutoCloseable {
         name: String,
         min: Int,
         max: Int,
+    ): IntVar
+
+    /** Declares an integer variable over the inclusive interval [min]..[max] with arbitrary-precision bounds. */
+    fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar
 
     /** Declares an exact real variable, where the store supports reals. */

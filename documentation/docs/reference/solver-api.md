@@ -89,7 +89,7 @@ An **incremental session** keeps assertions between checks. A **frame** groups c
 |---|---|
 | `descriptor` | Engine and route executing the session |
 | `declare(variable)` | Add a variable and its domain to the current frame and output projection; reject already declared variables and unsupported sorts |
-| `intVar(name, domain)`, `intVar(name, min, max)` | Create a fresh integer variable (bounds as `Int` or `Long`) and `declare` it |
+| `intVar(name, domain)`, `intVar(name, min, max)` | Create a fresh integer variable (bounds as `Int`, `Long` or `BigInteger`) and `declare` it |
 | `add(constraint)` | Assert in the current frame; foreign variables and unsupported nodes leave the session unchanged |
 | `push()` | Open a frame and return an opaque `Checkpoint` for the state before that frame's changes |
 | `popTo(checkpoint)` | Remove that frame and all newer frames, including their variables; invalidate those checkpoints |

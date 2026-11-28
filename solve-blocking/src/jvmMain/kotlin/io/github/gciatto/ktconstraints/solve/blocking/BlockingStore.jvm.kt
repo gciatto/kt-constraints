@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.future.future
 import kotlinx.coroutines.runBlocking
+import org.gciatto.kt.math.BigInteger
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -54,6 +55,12 @@ actual class BlockingStore private constructor(
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = store.intVar(name, IntDomain.of(min, max))
+
+    actual fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = store.intVar(name, IntDomain.of(min, max))
 
     actual fun realVar(name: String): RealVar = store.realVar(name)

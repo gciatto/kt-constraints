@@ -14,6 +14,7 @@ import io.github.gciatto.ktconstraints.solve.result.SolveResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import kotlinx.coroutines.runBlocking
+import org.gciatto.kt.math.BigInteger
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -43,6 +44,12 @@ actual class BlockingSession internal constructor(
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = session.intVar(name, min, max)
+
+    actual fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = session.intVar(name, min, max)
 
     @JvmOverloads
