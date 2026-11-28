@@ -1,5 +1,6 @@
 package io.github.gciatto.ktconstraints.core
 
+import org.gciatto.kt.math.BigDecimal
 import org.gciatto.kt.math.BigInteger
 import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
@@ -393,6 +394,15 @@ sealed class Rational : Comparable<Rational> {
             require(value.isFinite()) { "Not a finite number: $value" }
             return decimal(value.toString())
         }
+
+        /** The exact value of [value]: its unscaled value divided by ten to its scale. */
+        @JvmStatic
+        fun of(value: BigDecimal): Rational =
+            if (value.scale >= 0) {
+                of(value.unscaledValue, BigInteger.TEN.pow(value.scale))
+            } else {
+                of(value.unscaledValue * BigInteger.TEN.pow(-value.scale))
+            }
 
         /** Parses `p`, `p/q` or a decimal `p.d` exactly; exponents and other notations are rejected. */
         @JvmStatic

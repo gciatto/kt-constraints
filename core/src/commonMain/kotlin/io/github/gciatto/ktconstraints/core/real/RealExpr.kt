@@ -13,6 +13,8 @@ import io.github.gciatto.ktconstraints.core.real.arithmetic.RealSum
 import io.github.gciatto.ktconstraints.core.real.relation.RealEquality
 import io.github.gciatto.ktconstraints.core.real.relation.RealLessOrEqual
 import io.github.gciatto.ktconstraints.core.real.relation.RealLessThan
+import org.gciatto.kt.math.BigDecimal
+import org.gciatto.kt.math.BigInteger
 
 /** Exact mathematical real expression; only linear operations are representable, so ground values stay rational. */
 interface RealExpr : Expr {
@@ -36,6 +38,12 @@ interface RealExpr : Expr {
     /** Creates an exact real sum with the decimal number [value] is written as; see [Rational.of]. */
     operator fun plus(value: Float): RealExpr = plus(Rational.of(value))
 
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    operator fun plus(value: BigInteger): RealExpr = plus(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    operator fun plus(value: BigDecimal): RealExpr = plus(Rational.of(value))
+
     /** Creates an exact real sum with the real value of an integer expression. */
     operator fun plus(other: IntExpr): RealExpr = plus(other.asRealExpr())
 
@@ -56,6 +64,12 @@ interface RealExpr : Expr {
 
     /** Creates an exact real difference with the decimal number [value] is written as; see [Rational.of]. */
     operator fun minus(value: Float): RealExpr = minus(Rational.of(value))
+
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    operator fun minus(value: BigInteger): RealExpr = minus(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    operator fun minus(value: BigDecimal): RealExpr = minus(Rational.of(value))
 
     /** Creates an exact real difference with the real value of an integer expression. */
     operator fun minus(other: IntExpr): RealExpr = minus(other.asRealExpr())
@@ -78,6 +92,12 @@ interface RealExpr : Expr {
     /** Creates an exact real equality with the decimal number [value] is written as; see [Rational.of]. */
     infix fun eq(value: Float): BoolExpr = eq(Rational.of(value))
 
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    infix fun eq(value: BigInteger): BoolExpr = eq(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    infix fun eq(value: BigDecimal): BoolExpr = eq(Rational.of(value))
+
     /** Creates an exact real equality with the real value of an integer expression. */
     infix fun eq(other: IntExpr): BoolExpr = eq(other.asRealExpr())
 
@@ -98,6 +118,12 @@ interface RealExpr : Expr {
 
     /** Creates an exact real disequality with the decimal number [value] is written as; see [Rational.of]. */
     infix fun neq(value: Float): BoolExpr = neq(Rational.of(value))
+
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    infix fun neq(value: BigInteger): BoolExpr = neq(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    infix fun neq(value: BigDecimal): BoolExpr = neq(Rational.of(value))
 
     /** Creates an exact real disequality with the real value of an integer expression. */
     infix fun neq(other: IntExpr): BoolExpr = neq(other.asRealExpr())
@@ -120,6 +146,12 @@ interface RealExpr : Expr {
     /** Creates an exact real strict ordering with the decimal number [value] is written as; see [Rational.of]. */
     infix fun lt(value: Float): BoolExpr = lt(Rational.of(value))
 
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    infix fun lt(value: BigInteger): BoolExpr = lt(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    infix fun lt(value: BigDecimal): BoolExpr = lt(Rational.of(value))
+
     /** Creates an exact real strict ordering with the real value of an integer expression. */
     infix fun lt(other: IntExpr): BoolExpr = lt(other.asRealExpr())
 
@@ -140,6 +172,12 @@ interface RealExpr : Expr {
 
     /** Creates an exact real non-strict ordering with the decimal number [value] is written as; see [Rational.of]. */
     infix fun le(value: Float): BoolExpr = le(Rational.of(value))
+
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    infix fun le(value: BigInteger): BoolExpr = le(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    infix fun le(value: BigDecimal): BoolExpr = le(Rational.of(value))
 
     /** Creates an exact real non-strict ordering with the real value of an integer expression. */
     infix fun le(other: IntExpr): BoolExpr = le(other.asRealExpr())
@@ -162,6 +200,12 @@ interface RealExpr : Expr {
     /** Creates an exact real strict reverse ordering with the decimal number [value] is written as; see [Rational.of]. */
     infix fun gt(value: Float): BoolExpr = gt(Rational.of(value))
 
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    infix fun gt(value: BigInteger): BoolExpr = gt(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    infix fun gt(value: BigDecimal): BoolExpr = gt(Rational.of(value))
+
     /** Creates an exact real strict reverse ordering with the real value of an integer expression. */
     infix fun gt(other: IntExpr): BoolExpr = gt(other.asRealExpr())
 
@@ -183,6 +227,12 @@ interface RealExpr : Expr {
     /** Creates an exact real non-strict reverse ordering with the decimal number [value] is written as; see [Rational.of]. */
     infix fun ge(value: Float): BoolExpr = ge(Rational.of(value))
 
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    infix fun ge(value: BigInteger): BoolExpr = ge(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    infix fun ge(value: BigDecimal): BoolExpr = ge(Rational.of(value))
+
     /** Creates an exact real non-strict reverse ordering with the real value of an integer expression. */
     infix fun ge(other: IntExpr): BoolExpr = ge(other.asRealExpr())
 
@@ -200,6 +250,12 @@ interface RealExpr : Expr {
 
     /** Creates an exact real scaling with the decimal number [value] is written as; see [Rational.of]. */
     operator fun times(value: Float): RealExpr = times(Rational.of(value))
+
+    /** Like the `Long` overload, for an arbitrary-precision integer constant. */
+    operator fun times(value: BigInteger): RealExpr = times(Rational.of(value))
+
+    /** Like the `Double` overload, for an exact decimal constant. */
+    operator fun times(value: BigDecimal): RealExpr = times(Rational.of(value))
 
     /** Creates an exact real negation. */
     operator fun unaryMinus(): RealExpr = RealNegation(this)

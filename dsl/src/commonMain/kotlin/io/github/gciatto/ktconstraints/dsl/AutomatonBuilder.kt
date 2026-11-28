@@ -11,6 +11,13 @@ class AutomatonBuilder internal constructor() {
     /** Reading [on] in state [from] moves to state [to]. */
     fun transition(
         from: Int,
+        on: Int,
+        to: Int,
+    ) = transition(from, BigInteger.of(on), to)
+
+    /** Reading [on] in state [from] moves to state [to]. */
+    fun transition(
+        from: Int,
         on: Long,
         to: Int,
     ) = transition(from, BigInteger.of(on), to)

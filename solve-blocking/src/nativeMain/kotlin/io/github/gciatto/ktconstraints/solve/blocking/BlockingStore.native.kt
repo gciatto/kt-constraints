@@ -13,6 +13,7 @@ import io.github.gciatto.ktconstraints.solve.store.Propagation
 import io.github.gciatto.ktconstraints.solve.store.Residual
 import io.github.gciatto.ktconstraints.solve.store.StoreMark
 import kotlinx.coroutines.runBlocking
+import org.gciatto.kt.math.BigInteger
 
 /**
  * Owner of one [ConstraintStore]: posting, entailment and explanation block the calling thread, so callers never
@@ -43,6 +44,12 @@ actual class BlockingStore private constructor(
         name: String,
         min: Int,
         max: Int,
+    ): IntVar = store.intVar(name, IntDomain.of(min, max))
+
+    actual fun intVar(
+        name: String,
+        min: BigInteger,
+        max: BigInteger,
     ): IntVar = store.intVar(name, IntDomain.of(min, max))
 
     actual fun realVar(name: String): RealVar = store.realVar(name)

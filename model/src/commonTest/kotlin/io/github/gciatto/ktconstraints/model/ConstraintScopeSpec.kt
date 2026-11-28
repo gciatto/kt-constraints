@@ -15,6 +15,7 @@ import io.github.gciatto.ktconstraints.core.real.relation.RealLessThan
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import org.gciatto.kt.math.BigInteger
 
 /** Frozen models and variable ownership contract. */
 class ConstraintScopeSpec :
@@ -34,6 +35,9 @@ class ConstraintScopeSpec :
             val scope = ConstraintScope.empty()
             scope.intVar("x", -3L, Long.MAX_VALUE).domain shouldBe IntDomain.of(-3, Long.MAX_VALUE)
             shouldThrow<IllegalArgumentException> { scope.intVar("y", 2L, 1L) }
+            scope.intVar("i", -1, 4).domain shouldBe IntDomain.of(-1L, 4L)
+            val huge = BigInteger.of("100000000000000000000")
+            scope.intVar("b", -huge, huge).domain shouldBe IntDomain.of(-huge, huge)
         }
         test("scope/accepts-expressions-deeper-than-the-call-stack") {
             val scope = ConstraintScope.empty()

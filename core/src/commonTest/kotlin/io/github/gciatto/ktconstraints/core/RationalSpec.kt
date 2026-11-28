@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withTests
 import io.kotest.matchers.shouldBe
+import org.gciatto.kt.math.BigDecimal
 import org.gciatto.kt.math.BigInteger
 import kotlin.random.Random
 
@@ -82,6 +83,14 @@ class RationalSpec :
             listOf(0.1f to Rational.of(1, 10), 4.5f to Rational.of(9, 2), -2.25f to Rational.of(-9, 4)),
         ) { (value, expected) ->
             Rational.of(value) shouldBe expected
+        }
+
+        test("rational/big-decimals-are-exact") {
+            Rational.of(BigDecimal.of("4.50")) shouldBe Rational.of(9, 2)
+            Rational.of(BigDecimal.of("-0.125")) shouldBe Rational.of(-1, 8)
+            Rational.of(BigDecimal.of(BigInteger.of(7)).scaleByPowerOfTen(3)) shouldBe Rational.of(7000)
+            Rational.of(BigDecimal.of("123456789012345678901234567890.1")) shouldBe
+                Rational.of(BigInteger.of("1234567890123456789012345678901"), BigInteger.TEN)
         }
 
         test("rational/non-finite-numbers-are-rejected") {
